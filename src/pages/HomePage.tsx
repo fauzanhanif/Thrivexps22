@@ -341,11 +341,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             Dipercaya Oleh Perusahaan Terkemuka di Seluruh Indonesia
           </span>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto items-center">
             {CLIENT_LOGOS.map((client, i) => (
               <div
                 key={i}
-                className="p-4 border border-slate-200 bg-slate-50 rounded-xl text-xs font-semibold text-slate-700 hover:text-amber-700 hover:border-amber-300 transition-all shadow-xs"
+                className="p-5 border border-slate-200 bg-slate-50 rounded-xl text-sm font-semibold text-slate-800 hover:text-amber-700 hover:border-amber-300 transition-all shadow-xs"
               >
                 {client}
               </div>

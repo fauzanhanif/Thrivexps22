@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { PageType } from '../types';
 import { 
   ArrowLeft, 
   ArrowUpRight, 
   CheckCircle2, 
   Clock, 
-  Users, 
-  HelpCircle, 
   ChevronDown, 
+  ChevronLeft,
+  ChevronRight,
   Sparkles,
   PhoneCall,
   Camera,
-  ShieldCheck
+  Play,
+  X
 } from 'lucide-react';
 import { SERVICE_DETAILS, SERVICE_SUBMENUS } from '../data/thriveData';
 
@@ -23,6 +24,41 @@ interface ServiceDetailPageProps {
 export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, onNavigate }) => {
   const service = SERVICE_DETAILS[pageId] || SERVICE_DETAILS['service-gathering'];
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [selectedMediaIdx, setSelectedMediaIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    setSelectedMediaIdx(null);
+  }, [pageId]);
+
+  const handleCloseMedia = useCallback(() => {
+    setSelectedMediaIdx(null);
+  }, []);
+
+  const handlePrevMedia = useCallback(() => {
+    if (selectedMediaIdx === null || service.galleryImages.length === 0) return;
+    setSelectedMediaIdx(
+      (selectedMediaIdx - 1 + service.galleryImages.length) % service.galleryImages.length
+    );
+  }, [selectedMediaIdx, service.galleryImages.length]);
+
+  const handleNextMedia = useCallback(() => {
+    if (selectedMediaIdx === null || service.galleryImages.length === 0) return;
+    setSelectedMediaIdx((selectedMediaIdx + 1) % service.galleryImages.length);
+  }, [selectedMediaIdx, service.galleryImages.length]);
+
+  useEffect(() => {
+    if (selectedMediaIdx === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleCloseMedia();
+      else if (e.key === 'ArrowLeft') handlePrevMedia();
+      else if (e.key === 'ArrowRight') handleNextMedia();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedMediaIdx, handleCloseMedia, handlePrevMedia, handleNextMedia]);
+
+  const activeMedia =
+    selectedMediaIdx !== null ? service.galleryImages[selectedMediaIdx] ?? null : null;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pt-28 pb-24">
@@ -135,36 +171,60 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
           ))}
         </div>
 
-        {/* Real Activity Gallery (3 High-Res Copyright-Free Photos) */}
+        {/* Real Activity Gallery (Photos & Videos by Category) */}
         <div className="py-12 border-b border-slate-200">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
             <div>
               <span className="text-xs uppercase tracking-[0.2em] font-bold text-amber-700 block">
-                Galeri Visual Kegiatan
+                Galeri Foto & Video Kegiatan
               </span>
               <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-1">
                 Contoh Suasana & Dokumentasi
               </h2>
             </div>
+            <span className="text-xs text-slate-500 font-medium">
+              Klik foto untuk memperbesar atau klik video untuk memutar
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {service.galleryImages.map((img, i) => (
-              <div key={i} className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm group">
-                <div className="aspect-[16/10] overflow-hidden relative">
+          <div
+            className={`grid grid-cols-1 gap-6 ${
+              service.galleryImages.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-3'
+            }`}
+          >
+            {service.galleryImages.map((media, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setSelectedMediaIdx(i)}
+                className="text-left rounded-xl overflow-hidden border border-slate-200 hover:border-amber-400 bg-white shadow-sm hover:shadow-md transition-all group cursor-pointer flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              >
+                <div className="aspect-[16/10] w-full overflow-hidden relative bg-slate-900">
                   <img
-                    src={img.url}
-                    alt={img.caption}
+                    src={media.url}
+                    alt={media.caption}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
+                  {media.mediaType === 'video' && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="w-12 h-12 rounded-full bg-amber-400 group-hover:bg-amber-300 text-slate-950 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                        <Play className="w-5 h-5 fill-current ml-0.5" />
+                      </span>
+                    </div>
+                  )}
+                  <span className="absolute bottom-3 left-3 text-[11px] font-medium text-white">
+                    {media.mediaType === 'video' ? 'Putar Video' : 'Lihat Foto'}
+                  </span>
                 </div>
-                <div className="p-4">
+                <div className="p-4 flex-1">
                   <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                    {img.caption}
+                    {media.caption}
                   </p>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -319,6 +379,95 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
           </div>
         </div>
       </div>
+
+      {/* Media Lightbox / Video Modal */}
+      {activeMedia && selectedMediaIdx !== null && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeMedia.caption}
+          onClick={handleCloseMedia}
+        >
+          <div
+            className="relative w-full max-w-5xl bg-slate-900 border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white">
+              <div className="min-w-0">
+                <div className="text-[11px] text-amber-300 font-medium truncate">
+                  {service.title} · {activeMedia.mediaType === 'video' ? 'Video Dokumentasi' : 'Foto Kegiatan'}
+                </div>
+                <h3 className="font-display font-bold text-sm sm:text-base text-white truncate">
+                  {activeMedia.caption}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="font-mono text-xs text-slate-400 tabular-nums hidden sm:inline">
+                  {String(selectedMediaIdx + 1).padStart(2, '0')} / {String(service.galleryImages.length).padStart(2, '0')}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCloseMedia}
+                  aria-label="Tutup media"
+                  className="w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="relative bg-black flex items-center justify-center min-h-[300px] max-h-[76vh]">
+              {activeMedia.mediaType === 'video' && activeMedia.videoEmbedUrl ? (
+                <div
+                  className={
+                    activeMedia.videoOrientation === 'portrait'
+                      ? 'h-[72vh] aspect-[9/16] max-w-full'
+                      : 'w-full aspect-video max-h-[72vh]'
+                  }
+                >
+                  <iframe
+                    src={activeMedia.videoEmbedUrl}
+                    title={activeMedia.caption}
+                    className="w-full h-full border-0"
+                    allow="autoplay; encrypted-media; fullscreen"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <img
+                  src={activeMedia.url}
+                  alt={activeMedia.caption}
+                  referrerPolicy="no-referrer"
+                  className="w-full max-h-[72vh] object-contain"
+                />
+              )}
+
+              {service.galleryImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevMedia}
+                    aria-label="Media sebelumnya"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextMedia}
+                    aria-label="Media berikutnya"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

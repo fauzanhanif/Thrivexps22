@@ -132,7 +132,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-amber-600 shrink-0" />
                 <a
-                  href="https://wa.me/6281380908800"
+                  href="https://wa.me/6285811746071"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-amber-600 font-semibold text-slate-900 transition-colors"

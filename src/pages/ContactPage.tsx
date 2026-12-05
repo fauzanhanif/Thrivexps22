@@ -164,7 +164,7 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih!`;
                       required
                       value={formData.company}
                       onChange={handleChange}
-                      placeholder="PT Astra International Tbk"
+                      placeholder="PT Botani Seed Indonesia"
                       className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white transition-all"
                     />
                   </div>
@@ -320,15 +320,25 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih!`;
                   </div>
                   <div>
                     <span className="font-semibold text-slate-900 block">WhatsApp & Hot Call:</span>
-                    <a
-                      href="https://wa.me/6281380908800"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-amber-700 hover:underline font-bold"
-                    >
-                      0813-8090-8800
-                    </a>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <div className="flex flex-col gap-1 mt-0.5">
+                      <a
+                        href="https://wa.me/6281380908800"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-amber-700 hover:underline font-bold"
+                      >
+                        0813-8090-8800
+                      </a>
+                      <a
+                        href="https://wa.me/6285811746071"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-amber-700 hover:underline font-bold"
+                      >
+                        0858-1174-6071
+                      </a>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">
                       Senin - Minggu: 08.00 - 22.00 WIB
                     </p>
                   </div>

@@ -39,14 +39,16 @@ export const ServicesIndexPage: React.FC<ServicesIndexPageProps> = ({ onNavigate
             Spesialisasi Acara & Aktivitas
           </h1>
           <p className="mt-4 text-slate-600 text-base sm:text-lg leading-relaxed">
-            Setiap acara memiliki dinamika dan tujuan yang berbeda. Temukan spesialisasi yang sesuai dengan kebutuhan organisasi Anda di bawah ini, lengkap dengan contoh foto dokumentasi kegiatan.
+            Setiap acara memiliki dinamika dan tujuan yang berbeda. Temukan spesialisasi yang sesuai dengan kebutuhan organisasi Anda di bawah ini, lengkap dengan contoh foto dan video dokumentasi kegiatan.
           </p>
         </div>
 
-        {/* 4 Cards Grid with Copyright-Free Photography */}
+        {/* 4 Cards Grid with Real Event Photography & Video */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 py-16">
           {SERVICE_SUBMENUS.map((sub, idx) => {
             const detail = SERVICE_DETAILS[sub.id];
+            const photoCount = detail?.galleryImages.filter((m) => m.mediaType !== 'video').length || 0;
+            const videoCount = detail?.galleryImages.filter((m) => m.mediaType === 'video').length || 0;
             return (
               <div
                 key={sub.id}
@@ -57,6 +59,7 @@ export const ServicesIndexPage: React.FC<ServicesIndexPageProps> = ({ onNavigate
                   <img
                     src={detail?.heroImage || sub.image}
                     alt={sub.title}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   />
@@ -74,11 +77,11 @@ export const ServicesIndexPage: React.FC<ServicesIndexPageProps> = ({ onNavigate
                     )}
                   </div>
 
-                  {/* Copyright-free attribution badge */}
+                  {/* Media summary */}
                   <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs">
                     <div className="flex items-center gap-1.5 bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-full text-[10px] text-white/90 font-mono">
                       <Camera className="w-3 h-3 text-amber-400" />
-                      <span>Foto Dokumentasi</span>
+                      <span>{photoCount} Foto & {videoCount} Video Dokumentasi</span>
                     </div>
                   </div>
                 </div>

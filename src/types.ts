@@ -27,7 +27,13 @@ export interface ServiceDetail {
   category: string;
   description: string;
   heroImage: string;
-  galleryImages: { url: string; caption: string }[];
+  galleryImages: {
+    url: string;
+    caption: string;
+    mediaType?: 'image' | 'video';
+    videoEmbedUrl?: string;
+    videoOrientation?: 'landscape' | 'portrait';
+  }[];
   highlights: string[];
   activities: string[];
   sampleItinerary: { time: string; activity: string; notes: string }[];
@@ -52,13 +58,21 @@ export interface PortfolioProject {
   solution: string;
   outcome: string;
   deliverables: string[];
+  imageUrl?: string;
+  videoEmbedUrl?: string;
+  videoOrientation?: 'landscape' | 'portrait';
 }
 
 export interface GalleryItem {
   id: string;
   title: string;
+  description?: string;
   category: 'gathering' | 'teambuilding' | 'adventure' | 'production';
   location: string;
   aspect: 'wide' | 'tall' | 'square';
+  mediaType: 'image' | 'video';
   imageUrl: string;
+  videoEmbedUrl?: string;
+  videoOrientation?: 'landscape' | 'portrait';
+  eventGroup: string;
 }

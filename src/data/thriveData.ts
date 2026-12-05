@@ -1,5 +1,11 @@
 import { SubmenuItem, ServiceDetail, PortfolioProject, GalleryItem } from '../types';
 
+const resolvePublicAsset = (relativePath: string): string => {
+  const baseUrl = import.meta.env.BASE_URL || './';
+  const prefix = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  return `${prefix}${relativePath.replace(/^\/+/, '')}`;
+};
+
 export const SERVICE_SUBMENUS: SubmenuItem[] = [
   {
     id: 'service-gathering',
@@ -8,7 +14,7 @@ export const SERVICE_SUBMENUS: SubmenuItem[] = [
     category: 'Gathering',
     badge: 'Popular',
     iconName: 'Users',
-    image: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80'
+    image: resolvePublicAsset('media/events/bs-photo-2.jpg')
   },
   {
     id: 'service-teambuilding',
@@ -17,25 +23,25 @@ export const SERVICE_SUBMENUS: SubmenuItem[] = [
     category: 'Synergy',
     badge: 'High Impact',
     iconName: 'ShieldCheck',
-    image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=600&q=80'
+    image: resolvePublicAsset('media/events/wa-photo-5.jpg')
   },
   {
     id: 'service-adventure',
     title: 'Adventure & Outdoor Expeditions',
-    tagline: 'White water rafting, 4x4 offroad safari, ATV trail, paintball, and wilderness camps',
+    tagline: 'White water rafting, 4x4 offroad safari, island hopping, watersports, and wilderness camps',
     category: 'Adventure',
     badge: 'Thrilling',
     iconName: 'Compass',
-    image: 'https://images.unsplash.com/photo-1530866495561-507c9faab2ed?auto=format&fit=crop&w=600&q=80'
+    image: resolvePublicAsset('media/events/wa-photo-2.jpg')
   },
   {
     id: 'service-production',
     title: 'Event Management & Production',
-    tagline: 'End-to-end turnkey event handling: stage, lighting, audio visual, master of ceremony, and media crew',
+    tagline: 'End-to-end turnkey event handling: koordinasi lapangan, stage, audio visual, master of ceremony, and media crew',
     category: 'Production',
     badge: 'Full Service',
     iconName: 'Layers',
-    image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=600&q=80'
+    image: resolvePublicAsset('media/events/wa-vid-11.jpg')
   }
 ];
 
@@ -46,19 +52,29 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     subtitle: 'Menciptakan Momen Kebersamaan yang Mengikat & Berkesan',
     category: 'Gathering & Appreciation',
     description: 'Program gathering yang dirancang khusus untuk mempererat tali silaturahmi antar karyawan, manajemen, dan keluarga besar perusahaan. Kami mengemas kegiatan ini dengan perpaduan relaksasi, fun engagement, apresiasi internal, dan entertainment berkualitas tinggi.',
-    heroImage: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80',
+    heroImage: resolvePublicAsset('media/events/bs-photo-2.jpg'),
     galleryImages: [
-      { 
-        url: 'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Momen keakraban keluarga besar dan tim perusahaan saat makan bersama (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/bs-photo-2.jpg'),
+        caption: 'Corporate Outing PT Botani Seed Indonesia di Telaga Cebong, Dieng — Yogyakarta',
+        mediaType: 'image'
       },
-      { 
-        url: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Sesi keynote interaktif & selebrasi milestone tahunan korporasi (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/bs-photo-1.jpg'),
+        caption: 'Keberangkatan & koordinasi armada bus wisata eksekutif PT Botani Seed Indonesia',
+        mediaType: 'image'
       },
-      { 
-        url: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Panggung hiburan malam gala dinner & pembagian apresiasi award (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/wa-photo-1.jpg'),
+        caption: 'Momen gathering keluarga & komunitas Jahe Cantai di Pantai Teluk Hantu, Lampung',
+        mediaType: 'image'
+      },
+      {
+        url: resolvePublicAsset('media/events/bs-video-reels1.jpg'),
+        caption: 'Video Reels Resmi: Outing PT Botani Seed Indonesia (Dieng — Yogyakarta, 26–29 Nov 2026)',
+        mediaType: 'video',
+        videoEmbedUrl: 'https://drive.google.com/file/d/11C064gItLJu66eQSWb7NmJQXbQJP0Kqr/preview',
+        videoOrientation: 'portrait'
       }
     ],
     highlights: [
@@ -126,19 +142,29 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     subtitle: 'Membongkar Silo, Membangun Kepercayaan, & Menumbuhkan Ketangguhan Tim',
     category: 'Experiential Synergy',
     description: 'Bukan sekadar permainan seru-seruan fisik tanpa makna. Program outbound Thrive dirancang berbasis ilmu perilaku organisasi dan experiential learning (Kolb Model). Setiap simulasi menantang peserta untuk berkomunikasi jernih di bawah tekanan, mendelegasikan wewenang, dan saling percaya.',
-    heroImage: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80',
+    heroImage: resolvePublicAsset('media/events/wa-photo-5.jpg'),
     galleryImages: [
-      { 
-        url: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Simulasi kolaborasi tim dan penyelarasan visi bersama (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/wa-photo-5.jpg'),
+        caption: 'Formasi lingkaran sinergi & kekompakan tim di Pantai Teluk Hantu (Aerial Drone)',
+        mediaType: 'image'
       },
-      { 
-        url: 'https://images.unsplash.com/photo-1526976668912-1a811878dd37?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Sesi outdoor team games di area alam terbuka (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/na-photo-3.jpg'),
+        caption: 'Program Outbound & Latihan Dasar Kepemimpinan Nurul Anwar di Kebun Jati Pancawati, Bogor',
+        mediaType: 'image'
       },
-      { 
-        url: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Debrief psikologis & fasilitasi refleksi performa tim (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/na-photo-1.jpg'),
+        caption: 'Sesi istirahat & refreshment kebersamaan peserta outbound Nurul Anwar',
+        mediaType: 'image'
+      },
+      {
+        url: resolvePublicAsset('media/events/na-video-poster.jpg'),
+        caption: 'Video Dokumentasi Outbound & Fun Games Nurul Anwar di Kebun Jati Pancawati',
+        mediaType: 'video',
+        videoEmbedUrl: 'https://drive.google.com/file/d/1_G0F3DOVOttHNtdIznnV43osmzPkNNgc/preview',
+        videoOrientation: 'landscape'
       }
     ],
     highlights: [
@@ -207,19 +233,24 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     subtitle: 'Memacu Adrenalin, Menembus Batas, & Menikmati Keindahan Alam Bebas',
     category: 'Wilderness & Adrenaline',
     description: 'Bawa tim Anda keluar dari zona nyaman menuju keindahan alam bebas yang menantang. Dari mengarungi jeram sungai Citarik dan Cisadane, menembus jalur lumpur dengan jip 4x4 Land Rover klasik, hingga permainan strategi taktis paintball di tengah hutan pinus rimbun.',
-    heroImage: 'https://images.unsplash.com/photo-1530866495561-507c9faab2ed?auto=format&fit=crop&w=1200&q=80',
+    heroImage: resolvePublicAsset('media/events/wa-photo-2.jpg'),
     galleryImages: [
-      { 
-        url: 'https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Ekspedisi 4x4 Offroad melintasi jalur perkebunan teh & bukit berlumpur (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/wa-photo-2.jpg'),
+        caption: 'Eksplorasi panorama pantai pasir putih Pulau Wayang & Teluk Hantu (Aerial Drone)',
+        mediaType: 'image'
       },
-      { 
-        url: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Sensasi berkemah glamping mewah di tengah hutan pinus sejuk (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/wa-photo-4.jpg'),
+        caption: 'Keseruan watersports & banana boat di perairan Pahawang dengan pengawalan keselamatan penuh',
+        mediaType: 'image'
       },
-      { 
-        url: 'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Malam keakraban api unggun dan barbeque di alam terbuka (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/wa-photo-4.jpg'),
+        caption: 'Video Aftermovie: Jahe Cantai Goes To Pulau Wayang & Pahawang, Lampung',
+        mediaType: 'video',
+        videoEmbedUrl: 'https://drive.google.com/file/d/1aNZajRL6tN0Dri7xMqVHesMqys4RcrgQ/preview',
+        videoOrientation: 'landscape'
       }
     ],
     highlights: [
@@ -287,19 +318,24 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     subtitle: 'Solusi Turnkey Eksekusi Event: Audio Visual, Stage, Lighting, & Talent',
     category: 'Production & Show Direction',
     description: 'Mengubah ide kreatif menjadi panggung pertunjukan yang memukau. Tim produksi Thrive menangani seluruh aspek teknis: mulai dari visual 3D rendering venue, konstruksi panggung megah, sistem tata suara standar konser, tata lampu dinamis, multimedia LED screen, hingga manajemen talent dan artis.',
-    heroImage: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80',
+    heroImage: resolvePublicAsset('media/events/wa-vid-11.jpg'),
     galleryImages: [
-      { 
-        url: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Panggung megah dengan tata cahaya dan audio visual spektakuler (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/wa-vid-11.jpg'),
+        caption: 'Briefing rute, keselamatan, dan rundown oleh tim lapangan Thrive Experience di Dermaga Pulau Wayang',
+        mediaType: 'image'
       },
-      { 
-        url: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Ballroom gala event dengan panggung LED display modern (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/bs-photo-1.jpg'),
+        caption: 'Koordinasi armada bus pariwisata eksekutif dan logistik perjalanan klien korporasi',
+        mediaType: 'image'
       },
-      { 
-        url: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=80', 
-        caption: 'Selebrasi malam puncak acara dengan efek panggung berkilau (Unsplash License)' 
+      {
+        url: resolvePublicAsset('media/events/wa-vid-11.jpg'),
+        caption: 'Video Briefing Lapangan & Koordinasi Kru Thrive Experience bersama Peserta',
+        mediaType: 'video',
+        videoEmbedUrl: 'https://drive.google.com/file/d/1zLk7LKc0ctTClw8Wj4gKvKPhEInvYxSU/preview',
+        videoOrientation: 'landscape'
       }
     ],
     highlights: [
@@ -363,121 +399,200 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
-    id: 'proj-1',
-    client: 'PT Astra International Tbk (Divisi Sales & Network)',
-    title: 'National Sales Gathering & Leadership Synergy 2024',
-    category: 'Corporate Gathering & Outbound',
-    location: 'Puncak Highlands, Bogor',
-    participants: 320,
-    year: '2024',
-    challenge: 'Menggabungkan 320 kepala cabang dari 18 provinsi yang memiliki target penjualan agresif dan latar belakang budaya berbeda, dalam format yang tidak membosankan.',
-    solution: 'Thrive menyusun konsep 2 Hari 1 Malam: Sesi energizer team building di alam terbuka, simulasi strategi kolaboratif, serta malam apresiasi bernuansa panggung concert-grade.',
-    outcome: 'Skor kepuasan peserta mencapai 99.2%. Pimpinan mengapresiasi mencairnya silo komunikasi antar cabang yang terbukti meningkatkan koordinasi internal.',
-    deliverables: ['Full Event Concept', '40+ Fasilitator & Crew', 'Panggung LED 12x4m & Lighting', 'Akomodasi 320 Pax', 'Aftermovie 4K']
+    id: 'proj-botani-seed',
+    client: 'PT Botani Seed Indonesia',
+    title: 'Corporate Outing & Gathering: Dieng — Yogyakarta',
+    category: 'Corporate Gathering & Outing',
+    location: 'Telaga Cebong, Dieng & Yogyakarta',
+    participants: 25,
+    year: '2026',
+    challenge: 'Menyelenggarakan perjalanan corporate outing 4 hari 3 malam (26–29 November 2026) yang memadukan eksplorasi destinasi dataran tinggi Dieng dan Yogyakarta dengan kenyamanan transportasi serta kekompakan tim.',
+    solution: 'Thrive Experience mengatur seluruh rangkaian perjalanan secara end-to-end: armada bus pariwisata eksekutif, penginapan, konsumsi, rundown rute Telaga Cebong – Dieng – Yogyakarta, hingga dokumentasi foto dan video Reels.',
+    outcome: 'Seluruh rangkaian acara selama 4 hari berjalan lancar, tepat waktu, dan penuh keakraban. Tim dokumentasi Thrive menghasilkan arsip foto lengkap serta video Reels highlight perjalanan.',
+    deliverables: ['Full Trip Management', 'Bus Eksekutif & Akomodasi', 'Tour Leader & Crew', 'Foto & Video Reels Highlight'],
+    imageUrl: resolvePublicAsset('media/events/bs-photo-2.jpg'),
+    videoEmbedUrl: 'https://drive.google.com/file/d/11C064gItLJu66eQSWb7NmJQXbQJP0Kqr/preview',
+    videoOrientation: 'portrait'
   },
   {
-    id: 'proj-2',
-    client: 'Bank Mandiri (Persero) Tbk (Regional Office)',
-    title: 'High-Impact Team Building & Innovation Camp',
-    category: 'Team Building & Training',
-    location: 'Lembang, Bandung',
-    participants: 180,
-    year: '2024',
-    challenge: 'Menumbuhkan budaya inovasi digital dan ketangkasan (agility) di kalangan manajer muda pasca perombakan struktur organisasi.',
-    solution: 'Program dirancang dengan metode Experiential Learning: simulasi tantangan bisnis dinamis, debriefing psikologis mendalam, dan sesi refleksi komitmen bersama.',
-    outcome: 'Teridentifikasinya 15 calon katalis perubahan internal dan terbentuknya kesepakatan kolaborasi lintas divisi tanpa birokrasi berbelit.',
-    deliverables: ['Custom Simulation Design', 'Trainer Bersertifikat BNSP', 'Assessment Report Dinamika Tim', 'Dokumentasi Teaser']
+    id: 'proj-nurul-anwar',
+    client: 'Nurul Anwar',
+    title: 'Program Outbound & Latihan Dasar Kepemimpinan',
+    category: 'Team Building & Outbound',
+    location: 'Kebun Jati Pancawati, Bogor',
+    participants: 60,
+    year: '2026',
+    challenge: 'Membangun karakter kepemimpinan, kemandirian, dan kerja sama antarpeserta didik dalam suasana alam terbuka yang aman, edukatif, namun tetap menyenangkan.',
+    solution: 'Merancang rangkaian outbound games kolaboratif, sesi ice-breaking, serta pendampingan langsung oleh fasilitator dan tim lapangan Thrive Experience di kawasan sejuk Kebun Jati Pancawati.',
+    outcome: 'Peserta antusias mengikuti setiap tantangan dari awal hingga akhir dengan peningkatan kekompakan kelompok, disertai dokumentasi foto dan video kegiatan yang lengkap.',
+    deliverables: ['Konsep Outbound Edukatif', 'Fasilitator & Game Master', 'Konsumsi & Area Kebun Jati', 'Dokumentasi Foto & Video'],
+    imageUrl: resolvePublicAsset('media/events/na-photo-3.jpg'),
+    videoEmbedUrl: 'https://drive.google.com/file/d/1_G0F3DOVOttHNtdIznnV43osmzPkNNgc/preview',
+    videoOrientation: 'landscape'
   },
   {
-    id: 'proj-3',
-    client: 'Shopee Indonesia (Operations & Fulfillment Team)',
-    title: 'Wilderness Adventure: Rafting Expedition & 4x4 Jeep Safari',
-    category: 'Adventure Expeditions',
-    location: 'Sungai Citarik & Sukabumi',
-    participants: 140,
-    year: '2023',
-    challenge: 'Memberikan pelepasan penat (stress release) maksimal bagi divisi operasional dengan ritme kerja 24/7 dan perputaran shift yang padat.',
-    solution: 'Ekspedisi arung jeram 12 km jeram grade 3-4 di Citarik dengan pengawalan tim rescue ketat, dilanjutkan reli jip offroad menembus hutan tropis Sukabumi.',
-    outcome: 'Nol insiden keselamatan (Zero Accident). Energi dan semangat kerja tim meningkat signifikan saat kembali bertugas di distribution center.',
-    deliverables: ['25 Armada Perahu & Jip', 'Rescue Team Siaga', 'Katering Khas Sunda', 'Drone & Action Cam Dokumentasi']
-  },
-  {
-    id: 'proj-4',
-    client: 'PT Pertamina (Persero) Hulu Energi',
-    title: 'Annual Stakeholders Summit & Awarding Gala Night',
-    category: 'Event Management & Production',
-    location: 'Bogor Iconic Convention Hall',
-    participants: 450,
-    year: '2023',
-    challenge: 'Menyelenggarakan malam penganugerahan prestisius bagi mitra dan pejabat kementerian dengan standar protokol keamanan tinggi dan tampilan panggung spektakuler.',
-    solution: 'Turnkey stage production: tata panggung megah melamin lengkung, videotron LED screen resolusi tinggi, audio visual berstandar konser, dan koordinasi VIP hospitality.',
-    outcome: 'Acara berjalan tepat waktu tanpa kendala teknis (Zero Glitch). Klien memesan kembali Thrive sebagai mitra EO untuk tahun berikutnya.',
-    deliverables: ['Stage & Lighting Rigging', 'LED Screen P2.9', 'Show Direction & MC', 'VIP Hospitality Protocol']
+    id: 'proj-jahe-cantai',
+    client: 'Jahe Cantai',
+    title: 'Jahe Cantai Goes To Pulau Wayang & Pahawang',
+    category: 'Adventure & Family Gathering',
+    location: 'Pulau Wayang, Pantai Teluk Hantu & Pahawang, Lampung',
+    participants: 20,
+    year: '2026',
+    challenge: 'Mengemas perjalanan wisata bahari lintas pulau selama 3 hari 2 malam (24–26 Oktober 2026) untuk rombongan lintas usia agar tetap aman, nyaman, dan penuh momen berkesan.',
+    solution: 'Thrive menyediakan manajemen transportasi darat & kapal wisata, briefing keselamatan di dermaga, aktivitas watersports banana boat, permainan kebersamaan di pantai, serta liputan kamera dan drone.',
+    outcome: 'Zero incident sepanjang penyeberangan dan aktivitas laut. Seluruh peserta menikmati pengalaman pulau pribadi di Teluk Hantu hingga Pulau Wayang lengkap dengan aftermovie udara.',
+    deliverables: ['Transport Bus & Kapal Wisata', 'Watersports & Island Hopping', 'Kru Lapangan & Safety Briefing', 'Foto & Video Aerial Drone'],
+    imageUrl: resolvePublicAsset('media/events/wa-photo-1.jpg'),
+    videoEmbedUrl: 'https://drive.google.com/file/d/1aNZajRL6tN0Dri7xMqVHesMqys4RcrgQ/preview',
+    videoOrientation: 'landscape'
   }
 ];
 
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
-    id: 'gal-1',
-    title: 'Sesi Kolaborasi Outbound Sinergi Tim',
-    category: 'teambuilding',
-    location: 'Bogor Highlands',
-    aspect: 'wide',
-    imageUrl: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'gal-2',
-    title: 'Adrenalin Jeram Sungai Arung Rafting',
+    id: 'gal-wa-aerial',
+    title: 'Eksplorasi Pantai Pulau Wayang & Teluk Hantu',
+    description: 'Dokumentasi udara panorama pantai pasir putih dan perairan biru jernih selama rangkaian trip Pulau Wayang & Pahawang.',
     category: 'adventure',
-    location: 'Sungai Citarik, Sukabumi',
+    location: 'Pulau Wayang & Teluk Hantu, Lampung',
     aspect: 'wide',
-    imageUrl: 'https://images.unsplash.com/photo-1530866495561-507c9faab2ed?auto=format&fit=crop&w=800&q=80'
+    mediaType: 'image',
+    imageUrl: resolvePublicAsset('media/events/wa-photo-2.jpg'),
+    eventGroup: 'Trip Pulau Wayang & Pahawang'
   },
   {
-    id: 'gal-3',
-    title: 'Malam Penghargaan & Gala Dinner Korporasi',
-    category: 'production',
-    location: 'Ballroom Resort Puncak',
+    id: 'gal-wa-video-aftermovie',
+    title: 'Video Aftermovie: Jahe Cantai Goes To Pulau Wayang & Pahawang',
+    description: 'Rekaman video highlight perjalanan wisata bahari, kebersamaan peserta, dan dokumentasi drone di Lampung.',
+    category: 'adventure',
+    location: 'Pulau Wayang & Pahawang, Lampung',
     aspect: 'wide',
-    imageUrl: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=80'
+    mediaType: 'video',
+    imageUrl: resolvePublicAsset('media/events/wa-photo-4.jpg'),
+    videoEmbedUrl: 'https://drive.google.com/file/d/1aNZajRL6tN0Dri7xMqVHesMqys4RcrgQ/preview',
+    videoOrientation: 'landscape',
+    eventGroup: 'Trip Pulau Wayang & Pahawang'
   },
   {
-    id: 'gal-4',
-    title: 'Kebersamaan Hangat Gathering Karyawan',
+    id: 'gal-bs-cebong',
+    title: 'Corporate Outing PT Botani Seed Indonesia di Telaga Cebong',
+    description: 'Momen foto bersama tim PT Botani Seed Indonesia di kawasan dataran tinggi Dieng selama agenda outing 4 hari 3 malam.',
     category: 'gathering',
-    location: 'Resort Lembang, Bandung',
+    location: 'Telaga Cebong, Dieng — Yogyakarta',
     aspect: 'wide',
-    imageUrl: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80'
+    mediaType: 'image',
+    imageUrl: resolvePublicAsset('media/events/bs-photo-2.jpg'),
+    eventGroup: 'PT Botani Seed Indonesia'
   },
   {
-    id: 'gal-5',
-    title: 'Reli Jeep Safari Offroad Menembus Hutan',
+    id: 'gal-bs-reels',
+    title: 'Video Reels: PT Botani Seed Indonesia (Dieng — Yogyakarta)',
+    description: 'Cuplikan reels resmi perjalanan corporate outing PT Botani Seed Indonesia tanggal 26–29 November 2026.',
+    category: 'gathering',
+    location: 'Dieng — Yogyakarta',
+    aspect: 'wide',
+    mediaType: 'video',
+    imageUrl: resolvePublicAsset('media/events/bs-video-reels1.jpg'),
+    videoEmbedUrl: 'https://drive.google.com/file/d/11C064gItLJu66eQSWb7NmJQXbQJP0Kqr/preview',
+    videoOrientation: 'portrait',
+    eventGroup: 'PT Botani Seed Indonesia'
+  },
+  {
+    id: 'gal-wa-circle',
+    title: 'Formasi Lingkaran Sinergi & Kekompakan Tim (Drone Shot)',
+    description: 'Aktivitas team bonding di bibir pantai pasir putih yang diabadikan langsung menggunakan kamera drone.',
+    category: 'teambuilding',
+    location: 'Pantai Teluk Hantu, Lampung',
+    aspect: 'wide',
+    mediaType: 'image',
+    imageUrl: resolvePublicAsset('media/events/wa-photo-5.jpg'),
+    eventGroup: 'Trip Pulau Wayang & Pahawang'
+  },
+  {
+    id: 'gal-na-group',
+    title: 'Outbound & Edukasi Kepemimpinan — Nurul Anwar',
+    description: 'Foto bersama seluruh peserta outbound dan pendamping sekolah Nurul Anwar di kawasan hijau Kebun Jati Pancawati.',
+    category: 'teambuilding',
+    location: 'Kebun Jati Pancawati, Bogor',
+    aspect: 'wide',
+    mediaType: 'image',
+    imageUrl: resolvePublicAsset('media/events/na-photo-3.jpg'),
+    eventGroup: 'Outbound Nurul Anwar'
+  },
+  {
+    id: 'gal-na-video',
+    title: 'Video Dokumentasi Outbound & Fun Games — Nurul Anwar',
+    description: 'Rangkaian cuplikan video aktivitas permainan kolaborasi, dinamika kelompok, dan keceriaan peserta di Kebun Jati Pancawati.',
+    category: 'teambuilding',
+    location: 'Kebun Jati Pancawati, Bogor',
+    aspect: 'wide',
+    mediaType: 'video',
+    imageUrl: resolvePublicAsset('media/events/na-video-poster.jpg'),
+    videoEmbedUrl: 'https://drive.google.com/file/d/1_G0F3DOVOttHNtdIznnV43osmzPkNNgc/preview',
+    videoOrientation: 'landscape',
+    eventGroup: 'Outbound Nurul Anwar'
+  },
+  {
+    id: 'gal-wa-banana',
+    title: 'Keseruan Watersports & Banana Boat di Perairan Pahawang',
+    description: 'Aktivitas petualangan air yang penuh tawa dan adrenalin dengan pengawalan keselamatan penuh bagi seluruh peserta.',
     category: 'adventure',
-    location: 'Sukawana, Lembang',
+    location: 'Pahawang, Lampung',
     aspect: 'wide',
-    imageUrl: 'https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?auto=format&fit=crop&w=800&q=80'
+    mediaType: 'image',
+    imageUrl: resolvePublicAsset('media/events/wa-photo-4.jpg'),
+    eventGroup: 'Trip Pulau Wayang & Pahawang'
   },
   {
-    id: 'gal-6',
-    title: 'Panggung Spektakuler dengan Tata Lampu Megah',
-    category: 'production',
-    location: 'Convention Hall Bogor',
+    id: 'gal-bs-bus',
+    title: 'Keberangkatan & Transportasi Eksekutif PT Botani Seed Indonesia',
+    description: 'Tim PT Botani Seed Indonesia bersiap sebelum mengeksplorasi rute wisata Dieng dan Yogyakarta bersama armada bus eksekutif.',
+    category: 'gathering',
+    location: 'Dieng Plateau, Jawa Tengah',
     aspect: 'wide',
-    imageUrl: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=800&q=80'
+    mediaType: 'image',
+    imageUrl: resolvePublicAsset('media/events/bs-photo-1.jpg'),
+    eventGroup: 'PT Botani Seed Indonesia'
+  },
+  {
+    id: 'gal-wa-crew-video',
+    title: 'Video Briefing Lapangan & Koordinasi Kru Thrive Experience',
+    description: 'Dokumentasi tim lapangan Thrive Experience saat memberikan briefing rute, keselamatan, dan rundown kepada peserta sebelum penyeberangan.',
+    category: 'production',
+    location: 'Dermaga Pulau Wayang, Lampung',
+    aspect: 'wide',
+    mediaType: 'video',
+    imageUrl: resolvePublicAsset('media/events/wa-vid-11.jpg'),
+    videoEmbedUrl: 'https://drive.google.com/file/d/1zLk7LKc0ctTClw8Wj4gKvKPhEInvYxSU/preview',
+    videoOrientation: 'landscape',
+    eventGroup: 'Trip Pulau Wayang & Pahawang'
+  },
+  {
+    id: 'gal-wa-banner',
+    title: 'Momen Gathering Keluarga & Komunitas — Jahe Cantai',
+    description: 'Foto kebersamaan peserta di Pantai Teluk Hantu bersama tim pendamping Thrive Experience.',
+    category: 'gathering',
+    location: 'Pantai Teluk Hantu, Lampung',
+    aspect: 'wide',
+    mediaType: 'image',
+    imageUrl: resolvePublicAsset('media/events/wa-photo-1.jpg'),
+    eventGroup: 'Trip Pulau Wayang & Pahawang'
+  },
+  {
+    id: 'gal-na-refresh',
+    title: 'Sesi Istirahat & Refreshment Peserta Outbound Nurul Anwar',
+    description: 'Suasana akrab dan hangat saat jeda istirahat di sela aktivitas outbound dan pelatihan kepemimpinan.',
+    category: 'teambuilding',
+    location: 'Kebun Jati Pancawati, Bogor',
+    aspect: 'wide',
+    mediaType: 'image',
+    imageUrl: resolvePublicAsset('media/events/na-photo-1.jpg'),
+    eventGroup: 'Outbound Nurul Anwar'
   }
 ];
 
 export const CLIENT_LOGOS: string[] = [
-  'PT Astra International Tbk',
-  'Bank Mandiri (Persero) Tbk',
-  'PT Telkom Indonesia Tbk',
-  'Shopee Indonesia',
-  'PT Pertamina (Persero)',
-  'PT Unilever Indonesia Tbk',
-  'BCA (Bank Central Asia)',
-  'Kementerian BUMN RI',
-  'PT Kalbe Farma Tbk',
-  'Tokopedia Indonesia',
-  'PT Danone Indonesia',
-  'PT Pegadaian (Persero)'
+  'PT Botani Seed Indonesia',
+  'Nurul Anwar',
+  'Jahe Cantai'
 ];
