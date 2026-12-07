@@ -5,13 +5,13 @@ import {
   Camera,
   ChevronLeft,
   ChevronRight,
-  Filter,
   MapPin,
   Play,
   Video,
-  X
+  X,
 } from 'lucide-react';
 import { GALLERY_ITEMS } from '../data/thriveData';
+import { Reveal } from '../components/Reveal';
 
 interface GalleryPageProps {
   onNavigate: (page: PageType) => void;
@@ -21,7 +21,7 @@ const CATEGORY_LABELS: Record<GalleryItem['category'], string> = {
   gathering: 'Corporate Gathering',
   teambuilding: 'Team Building & Outbound',
   adventure: 'Adventure & Watersports',
-  production: 'Produksi & Koordinasi'
+  production: 'Produksi & Koordinasi',
 };
 
 export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
@@ -64,64 +64,71 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
   }, [selectedIndex, handleCloseModal, handlePrevModal, handleNextModal]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pt-28 pb-24">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#111315] pt-24 sm:pt-28 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center justify-between pb-6 border-b border-slate-200 text-xs font-mono text-slate-500">
+        <div className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]">
           <div className="flex items-center gap-2">
-            <button onClick={() => onNavigate('home')} className="hover:text-amber-600 transition-colors">
+            <button
+              type="button"
+              onClick={() => onNavigate('home')}
+              className="hover:text-[#945600] transition-colors cursor-pointer"
+            >
               Beranda
             </button>
-            <span>/</span>
-            <span className="text-amber-700 font-bold">Galeri Dokumentasi</span>
+            <span aria-hidden="true">/</span>
+            <span className="text-[#945600] font-semibold">Galeri Dokumentasi</span>
           </div>
 
           <button
+            type="button"
             onClick={() => onNavigate('home')}
-            className="inline-flex items-center gap-2 text-slate-600 hover:text-amber-600 transition-colors font-semibold"
+            className="inline-flex items-center gap-1.5 text-[#3F444D] hover:text-[#111315] transition-colors font-sans font-medium cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali</span>
           </button>
         </div>
 
         {/* Hero */}
-        <div className="py-14 border-b border-slate-200 max-w-4xl">
-          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-amber-700 font-bold mb-4">
-            <Camera className="w-3.5 h-3.5" />
-            Dokumentasi Foto & Video Kegiatan
-          </div>
-          <h1 className="font-display font-bold text-4xl sm:text-6xl text-slate-900 uppercase tracking-tight [text-wrap:balance]">
-            Galeri Contoh Kegiatan Thrive
+        <div className="py-12 border-b border-[#E5E3DC] max-w-3xl">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#945600] mb-3">
+            Arsip Foto & Video Kegiatan
+          </p>
+          <h1 className="font-display font-bold text-4xl sm:text-5xl text-[#111315] tracking-[-0.02em] leading-[1.06] [text-wrap:balance]">
+            Galeri Dokumentasi Thrive Experience
           </h1>
-          <p className="mt-4 text-slate-600 text-base sm:text-lg leading-relaxed">
-            Kumpulan dokumentasi foto dan video resmi dari rangkaian outing korporasi, outbound edukasi, serta perjalanan adventure bersama Thrive Experience. Klik kartu mana saja untuk memperbesar foto atau memutar video.
+          <p className="mt-4 text-[#3F444D] text-base sm:text-lg leading-[1.65]">
+            Dokumentasi resmi dari rangkaian corporate outing, outbound pelatihan kepemimpinan, serta trip adventure bersama Thrive Experience. Klik kartu untuk memperbesar foto atau memutar video.
           </p>
         </div>
 
-        {/* Filter Controls */}
-        <div className="py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs uppercase font-mono text-slate-500 mr-1 flex items-center gap-1.5">
-              <Filter className="w-3.5 h-3.5" /> Kategori:
-            </span>
+        {/* Segmented Filter Controls */}
+        <div className="py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E5E3DC]">
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Filter kategori kegiatan"
+          >
             {[
               { id: 'all', label: 'Semua Kegiatan' },
               { id: 'gathering', label: 'Corporate Gathering' },
               { id: 'teambuilding', label: 'Team Building & Outbound' },
               { id: 'adventure', label: 'Adventure & Watersports' },
-              { id: 'production', label: 'Produksi & Koordinasi' }
+              { id: 'production', label: 'Produksi & Koordinasi' },
             ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={activeFilter === tab.id}
                 onClick={() => {
                   setActiveFilter(tab.id as 'all' | GalleryItem['category']);
                   setSelectedIndex(null);
                 }}
-                className={`text-xs uppercase font-display font-semibold tracking-wider px-4 py-2 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`text-xs font-medium px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   activeFilter === tab.id
-                    ? 'bg-amber-400 text-slate-950 font-bold shadow-xs'
-                    : 'border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 bg-white'
+                    ? 'bg-[#F5B700] text-[#111315] font-semibold'
+                    : 'border border-[#E5E3DC] text-[#3F444D] hover:text-[#111315] hover:border-[#CFC9BC] bg-white'
                 }`}
               >
                 {tab.label}
@@ -130,14 +137,14 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
           </div>
 
           <div
-            className="inline-flex items-center self-start p-1 bg-white border border-slate-200 rounded-lg"
+            className="inline-flex items-center self-start p-1 bg-[#F3F1EC] border border-[#E5E3DC] rounded-lg"
             role="tablist"
             aria-label="Filter tipe media"
           >
             {[
               { id: 'all', label: 'Semua' },
               { id: 'image', label: 'Foto' },
-              { id: 'video', label: 'Video' }
+              { id: 'video', label: 'Video' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -148,10 +155,10 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
                   setMediaTypeFilter(tab.id as 'all' | 'image' | 'video');
                   setSelectedIndex(null);
                 }}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   mediaTypeFilter === tab.id
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#111315] text-white font-semibold'
+                    : 'text-[#3F444D] hover:text-[#111315]'
                 }`}
               >
                 {tab.label}
@@ -162,12 +169,12 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
 
         {/* Gallery Grid */}
         {filteredItems.length === 0 ? (
-          <div className="py-20 text-center bg-white border border-slate-200 rounded-2xl my-12 px-6">
-            <p className="font-display font-bold text-lg text-slate-900">
-              Belum ada dokumentasi di filter ini
+          <div className="py-16 text-center bg-white border border-[#E5E3DC] rounded-2xl my-10 px-6">
+            <p className="font-display font-bold text-lg text-[#111315]">
+              Belum ada dokumentasi pada filter ini
             </p>
-            <p className="text-sm text-slate-500 mt-1">
-              Silakan pilih kategori atau tipe media lain untuk melihat dokumentasi kegiatan kami.
+            <p className="text-sm text-[#5C626D] mt-1">
+              Pilih kategori atau tipe media lain untuk menampilkan arsip kegiatan kami.
             </p>
             <button
               type="button"
@@ -175,103 +182,100 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
                 setActiveFilter('all');
                 setMediaTypeFilter('all');
               }}
-              className="mt-5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-display font-bold text-xs uppercase tracking-wider px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+              className="mt-5 bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-xs px-5 py-2.5 rounded-lg transition-colors cursor-pointer"
             >
-              Tampilkan Semua
+              Tampilkan Semua Dokumentasi
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 py-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 py-10">
             {filteredItems.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSelectedIndex(idx)}
-                className="text-left bg-white border border-slate-200 hover:border-amber-400 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-200 group flex flex-col cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
-                  {failedImages[item.id] ? (
-                    <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-950 flex flex-col items-center justify-center p-4 text-center text-white">
-                      {item.mediaType === 'video' ? (
-                        <Video className="w-8 h-8 text-amber-400 mb-2" />
-                      ) : (
-                        <Camera className="w-8 h-8 text-amber-400 mb-2" />
-                      )}
-                      <span className="text-xs font-semibold line-clamp-2">{item.title}</span>
-                    </div>
-                  ) : (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      referrerPolicy="no-referrer"
-                      onError={() =>
-                        setFailedImages((prev) => ({ ...prev, [item.id]: true }))
-                      }
-                      className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${
-                        item.videoOrientation === 'portrait'
-                          ? 'object-cover object-center'
-                          : 'object-cover'
-                      }`}
-                      loading="lazy"
-                    />
-                  )}
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
-
-                  {item.mediaType === 'video' && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="w-12 h-12 rounded-full bg-amber-400 group-hover:bg-amber-300 text-slate-950 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-                        <Play className="w-5 h-5 fill-current ml-0.5" />
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-medium text-white/95">
-                    <span>{item.mediaType === 'video' ? 'Putar Video' : 'Lihat Foto'}</span>
-                    <span>{item.eventGroup}</span>
-                  </div>
-                </div>
-
-                <div className="p-5 flex-1 flex flex-col justify-between w-full">
-                  <div>
-                    <div className="text-xs text-amber-700 font-semibold mb-1.5">
-                      {CATEGORY_LABELS[item.category]}
-                    </div>
-                    <h3 className="font-display font-bold text-base text-slate-900 group-hover:text-amber-700 transition-colors leading-snug">
-                      {item.title}
-                    </h3>
-                    {item.description && (
-                      <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
-                        {item.description}
-                      </p>
+              <Reveal key={item.id} delay={(idx % 6) * 45}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex(idx)}
+                  className="w-full text-left bg-white border border-[#E5E3DC] hover:border-[#111315] rounded-2xl overflow-hidden transition-colors duration-150 group flex flex-col h-full cursor-pointer"
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#111315]">
+                    {failedImages[item.id] ? (
+                      <div className="w-full h-full bg-[#1A1D21] flex flex-col items-center justify-center p-4 text-center text-white">
+                        {item.mediaType === 'video' ? (
+                          <Video className="w-7 h-7 text-[#F5B700] mb-2" />
+                        ) : (
+                          <Camera className="w-7 h-7 text-[#F5B700] mb-2" />
+                        )}
+                        <span className="text-xs font-medium line-clamp-2">{item.title}</span>
+                      </div>
+                    ) : (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setFailedImages((prev) => ({ ...prev, [item.id]: true }))
+                        }
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                        loading="lazy"
+                      />
                     )}
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/75 via-transparent to-transparent" />
+
+                    {item.mediaType === 'video' && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="w-12 h-12 rounded-full bg-[#F5B700] group-hover:bg-[#E0A500] text-[#111315] flex items-center justify-center shadow-lg transition-transform group-hover:scale-105">
+                          <Play className="w-5 h-5 fill-current ml-0.5" />
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-[11px] font-mono text-white">
+                      <span>{item.mediaType === 'video' ? 'Putar Video' : 'Lihat Foto'}</span>
+                      <span className="truncate max-w-[60%] text-right">{item.eventGroup}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-4 pt-3 border-t border-slate-100">
-                    <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                    <span className="truncate">{item.location}</span>
+
+                  <div className="p-5 flex-1 flex flex-col justify-between w-full">
+                    <div>
+                      <div className="text-xs text-[#945600] font-medium mb-1">
+                        {CATEGORY_LABELS[item.category]}
+                      </div>
+                      <h2 className="font-display font-bold text-base text-[#111315] group-hover:text-[#945600] transition-colors leading-snug">
+                        {item.title}
+                      </h2>
+                      {item.description && (
+                        <p className="text-xs text-[#5C626D] mt-2 line-clamp-2 leading-relaxed">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs text-[#5C626D] mt-4 pt-3 border-t border-[#E5E3DC]">
+                      <MapPin className="w-3.5 h-3.5 text-[#945600] shrink-0" />
+                      <span className="truncate">{item.location}</span>
+                    </div>
                   </div>
-                </div>
-              </button>
+                </button>
+              </Reveal>
             ))}
           </div>
         )}
 
-        {/* Gallery Footer Note */}
-        <div className="mt-8 p-6 bg-white border border-slate-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        {/* Footer Note */}
+        <div className="mt-6 p-6 bg-white border border-[#E5E3DC] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="font-display font-bold text-slate-900 text-sm">
-              Layanan Dokumentasi Profesional Terintegrasi
+            <span className="font-display font-bold text-[#111315] text-base block">
+              Dokumentasi Foto, Video, & Aerial Drone Terintegrasi
             </span>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#5C626D] mt-1">
               Setiap kegiatan Thrive dilengkapi fotografer, videografer, dan pilot drone untuk mendokumentasikan momen tim Anda.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('contact')}
-            className="bg-slate-900 hover:bg-slate-800 text-white font-display font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-full transition-colors whitespace-nowrap shadow-xs cursor-pointer"
+            className="bg-[#111315] hover:bg-[#23272C] text-white font-display font-semibold text-xs sm:text-sm px-5 py-3 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Konsultasikan Dokumentasi Acara
+            Konsultasikan Acara Anda
           </button>
         </div>
       </div>
@@ -279,25 +283,24 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
       {/* Interactive Lightbox / Video Modal */}
       {activeItem && selectedIndex !== null && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-[#111315]/90 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={activeItem.title}
           onClick={handleCloseModal}
         >
           <div
-            className="relative w-full max-w-5xl bg-slate-900 border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+            className="relative w-full max-w-5xl bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Top Bar */}
             <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white">
               <div className="min-w-0">
-                <div className="text-[11px] text-amber-300 font-medium flex items-center gap-2 truncate">
+                <div className="text-[11px] text-[#F5B700] font-mono flex items-center gap-2 truncate">
                   <span>{activeItem.mediaType === 'video' ? 'Video Dokumentasi' : 'Foto Kegiatan'}</span>
                   <span aria-hidden="true">·</span>
                   <span>{activeItem.eventGroup}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="text-slate-300">{activeItem.location}</span>
+                  <span className="text-[#C7CDD6]">{activeItem.location}</span>
                 </div>
                 <h2 className="font-display font-bold text-sm sm:text-base text-white truncate mt-0.5">
                   {activeItem.title}
@@ -305,7 +308,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <span className="font-mono text-xs text-slate-400 tabular-nums hidden sm:inline">
+                <span className="font-mono text-xs text-[#C7CDD6] tabular-nums hidden sm:inline">
                   {String(selectedIndex + 1).padStart(2, '0')} / {String(filteredItems.length).padStart(2, '0')}
                 </span>
                 <button
@@ -319,7 +322,6 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            {/* Modal Media Stage */}
             <div className="relative bg-black flex items-center justify-center min-h-[300px] max-h-[76vh]">
               {activeItem.mediaType === 'video' && activeItem.videoEmbedUrl ? (
                 <div
@@ -352,7 +354,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
                     type="button"
                     onClick={handlePrevModal}
                     aria-label="Media sebelumnya"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#111315]/80 hover:bg-[#111315] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -360,7 +362,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
                     type="button"
                     onClick={handleNextModal}
                     aria-label="Media berikutnya"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#111315]/80 hover:bg-[#111315] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -368,9 +370,8 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
               )}
             </div>
 
-            {/* Modal Caption Footer */}
             {activeItem.description && (
-              <div className="px-5 py-3.5 bg-slate-900 border-t border-white/10 text-xs sm:text-sm text-slate-300">
+              <div className="px-5 py-3.5 bg-[#1A1D21] border-t border-white/10 text-xs sm:text-sm text-[#C7CDD6]">
                 {activeItem.description}
               </div>
             )}

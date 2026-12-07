@@ -118,19 +118,22 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-amber-300 selection:text-slate-950">
-      {/* Modern Light Minimalist Navbar with Submenus */}
+    <div className="min-h-screen bg-[#FAF9F6] text-[#111315] flex flex-col font-sans selection:bg-[#F5B700]/40 selection:text-[#111315]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-[#111315] focus:text-white focus:px-4 focus:py-2.5 focus:rounded-lg focus:text-xs focus:font-semibold"
+      >
+        Langsung ke konten utama
+      </a>
+
       <Navbar currentPage={currentPage} onNavigate={navigateTo} />
 
-      {/* Main Dynamic Page Content */}
-      <main className="flex-1">
+      <main id="main-content" key={currentPage} className="flex-1 page-enter">
         {renderCurrentPage()}
       </main>
 
-      {/* Modern Light Minimalist Footer */}
       <Footer onNavigate={navigateTo} />
 
-      {/* Direct WhatsApp Consultation CTA */}
       <WhatsAppButton />
     </div>
   );

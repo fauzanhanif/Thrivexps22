@@ -6,6 +6,47 @@ const resolvePublicAsset = (relativePath: string): string => {
   return `${prefix}${relativePath.replace(/^\/+/, '')}`;
 };
 
+export interface HeroBackdropSlide {
+  url: string;
+  label: string;
+  location: string;
+}
+
+export const HERO_BACKDROP_SLIDES: HeroBackdropSlide[] = [
+  {
+    url: resolvePublicAsset('media/events/bs-photo-2.jpg'),
+    label: 'Corporate Outing PT Botani Seed Indonesia',
+    location: 'Telaga Cebong, Dieng — Yogyakarta',
+  },
+  {
+    url: resolvePublicAsset('media/events/wa-photo-5.jpg'),
+    label: 'Team Bonding & Formasi Sinergi',
+    location: 'Pantai Teluk Hantu, Lampung',
+  },
+  {
+    url: resolvePublicAsset('media/events/na-photo-3.jpg'),
+    label: 'Program Outbound & Kepemimpinan Nurul Anwar',
+    location: 'Kebun Jati Pancawati, Bogor',
+  },
+  {
+    url: resolvePublicAsset('media/events/wa-photo-2.jpg'),
+    label: 'Ekspedisi Wisata Bahari Jahe Cantai',
+    location: 'Pulau Wayang & Pahawang, Lampung',
+  },
+  {
+    url: resolvePublicAsset('media/events/wa-photo-4.jpg'),
+    label: 'Watersports & Banana Boat Adventure',
+    location: 'Perairan Pahawang, Lampung',
+  },
+  {
+    url: resolvePublicAsset('media/events/bs-photo-1.jpg'),
+    label: 'Keberangkatan Armada Eksekutif Klien',
+    location: 'Dieng Plateau, Jawa Tengah',
+  },
+];
+
+export const HERO_BACKDROP_IMAGES: string[] = HERO_BACKDROP_SLIDES.map((s) => s.url);
+
 export const SERVICE_SUBMENUS: SubmenuItem[] = [
   {
     id: 'service-gathering',

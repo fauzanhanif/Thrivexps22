@@ -1,144 +1,160 @@
 import React from 'react';
 import { PageType } from '../types';
-import { 
-  ArrowLeft, 
-  ArrowUpRight, 
-  ShieldCheck, 
-  HeartHandshake, 
-  Users, 
-  Compass, 
-  Award, 
-  CheckCircle2, 
-  MapPin, 
-  Sparkles 
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  ShieldCheck,
+  HeartHandshake,
+  Award,
+  Compass,
 } from 'lucide-react';
 import { ThriveLogo } from '../components/ThriveLogo';
+import { Reveal } from '../components/Reveal';
 
 interface AboutPageProps {
   onNavigate: (page: PageType) => void;
 }
 
+const CORE_VALUES = [
+  {
+    icon: ShieldCheck,
+    title: 'Safety First',
+    desc: 'Keselamatan adalah standar mutlak. Seluruh instruktur dan perlengkapan luar ruang mengikuti prosedur rescue terlatih.',
+  },
+  {
+    icon: Compass,
+    title: 'Creativity',
+    desc: 'Menghindari konsep seremonial yang monoton. Kami meracik skenario interaksi yang segar sesuai karakter audiens.',
+  },
+  {
+    icon: HeartHandshake,
+    title: 'Total Empathy',
+    desc: 'Mendengarkan kebutuhan panitia internal dan menyelaraskan ekspektasi anggaran dengan eksekusi yang tertib.',
+  },
+  {
+    icon: Award,
+    title: 'Accountability',
+    desc: 'Transparansi penawaran biaya sejak awal tanpa biaya tersembunyi, tepat waktu hingga serah terima dokumentasi.',
+  },
+];
+
 export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pt-28 pb-24">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#111315] pt-24 sm:pt-28 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center justify-between pb-6 border-b border-slate-200 text-xs font-mono text-slate-500">
+        <div className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]">
           <div className="flex items-center gap-2">
-            <button onClick={() => onNavigate('home')} className="hover:text-amber-600 transition-colors">
+            <button
+              type="button"
+              onClick={() => onNavigate('home')}
+              className="hover:text-[#945600] transition-colors cursor-pointer"
+            >
               Beranda
             </button>
-            <span>/</span>
-            <span className="text-amber-700 font-bold">Tentang Thrive Experience</span>
+            <span aria-hidden="true">/</span>
+            <span className="text-[#945600] font-semibold">Tentang Kami</span>
           </div>
 
           <button
+            type="button"
             onClick={() => onNavigate('home')}
-            className="inline-flex items-center gap-2 text-slate-600 hover:text-amber-600 transition-colors font-semibold"
+            className="inline-flex items-center gap-1.5 text-[#3F444D] hover:text-[#111315] transition-colors font-medium cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali</span>
           </button>
         </div>
 
-        {/* Hero with Brand Identity Spotlight */}
-        <div className="py-16 border-b border-slate-200">
+        {/* Brand Identity Hero */}
+        <div className="py-14 sm:py-16 border-b border-[#E5E3DC]">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-amber-700 font-bold mb-4">
-                <Sparkles className="w-3.5 h-3.5" />
-                Profil Perusahaan & Nilai Dasar
-              </div>
-              <h1 className="font-display font-bold text-4xl sm:text-6xl text-slate-900 uppercase tracking-tight leading-tight">
-                THRIVE Berarti Bertumbuh<span className="text-amber-500">.</span>
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#945600] mb-4">
+                Profil & Nilai Perusahaan
+              </p>
+              <h1 className="font-display font-bold text-4xl sm:text-6xl text-[#111315] tracking-[-0.02em] leading-[1.04] [text-wrap:balance]">
+                Thrive Berarti Bertumbuh Bersama<span className="text-[#945600]">.</span>
               </h1>
-              <p className="mt-6 text-slate-600 text-lg sm:text-xl leading-relaxed">
-                THRIVE EXPERIENCE adalah perusahaan Event Organizer & Experience Management yang berbasis di Bogor, Jawa Barat. Kami hadir untuk membuktikan bahwa event bukan sekadar seremonial formalitas, melainkan katalis utama bagi tim untuk berkembang, memperkuat rasa saling percaya, dan melompat lebih tinggi.
+              <p className="mt-6 text-[#3F444D] text-base sm:text-lg leading-[1.65] max-w-[58ch]">
+                Thrive Experience adalah Event Organizer dan pengelola pengalaman tim yang berbasis di Bogor, Jawa Barat. Kami merancang kegiatan gathering, outbound edukasi, serta ekspedisi luar ruang yang memperkuat kepercayaan dan sinergi organisasi.
               </p>
 
-              {/* Tagline Box */}
-              <div className="mt-8 p-5 bg-white border border-slate-200 rounded-2xl shadow-xs">
-                <span className="text-xs uppercase font-mono text-amber-700 font-bold block mb-1">
-                  Motto & Tagline Resmi:
+              <div className="mt-8 p-6 bg-white border border-[#E5E3DC] rounded-2xl">
+                <span className="text-xs font-mono uppercase tracking-[0.12em] text-[#945600] font-semibold block mb-1.5">
+                  Filosofi & Tagline Resmi
                 </span>
-                <div className="text-sm sm:text-base font-black tracking-[0.22em] text-slate-950 uppercase flex items-center gap-2">
-                  <span>CREATE</span>
-                  <span className="text-amber-500 font-bold">•</span>
-                  <span>CONNECT</span>
-                  <span className="text-amber-500 font-bold">•</span>
-                  <span>GROW</span>
+                <div className="font-display text-base sm:text-lg font-bold tracking-[0.16em] text-[#111315] uppercase flex flex-wrap items-center gap-2">
+                  <span>Create</span>
+                  <span aria-hidden="true" className="text-[#945600]">·</span>
+                  <span>Connect</span>
+                  <span aria-hidden="true" className="text-[#945600]">·</span>
+                  <span>Grow</span>
                 </div>
-                <p className="text-xs text-slate-500 mt-2">
-                  <strong>Create:</strong> Menciptakan konsep orisinil & berkesan. <strong>Connect:</strong> Mempererat ikatan emosional dan sinergi antar-peserta. <strong>Grow:</strong> Mendorong pertumbuhan karakter individu dan performa organisasi.
+                <p className="text-xs text-[#5C626D] mt-2 leading-relaxed">
+                  <strong className="text-[#111315]">Create:</strong> Konsep orisinil yang relevan.{' '}
+                  <strong className="text-[#111315]">Connect:</strong> Mempererat ikatan antarpeserta.{' '}
+                  <strong className="text-[#111315]">Grow:</strong> Mendorong ketangguhan dan kinerja tim.
                 </p>
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="bg-white border border-slate-200 p-8 sm:p-10 rounded-3xl shadow-lg w-full max-w-sm flex flex-col items-center">
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <div className="bg-white border border-[#E5E3DC] p-8 sm:p-10 rounded-2xl w-full max-w-sm flex flex-col items-center">
                 <ThriveLogo variant="full" />
               </div>
             </div>
           </div>
         </div>
 
-        {/* 4 Core Corporate Values */}
-        <div className="py-20 border-b border-slate-200">
-          <span className="text-xs uppercase tracking-[0.25em] text-amber-700 font-bold block mb-4">
-            Our Core Values
-          </span>
-          <h2 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 uppercase mb-12">
-            Pilar Nilai Layanan Thrive
-          </h2>
+        {/* Core Values */}
+        <div className="py-16 sm:py-20 border-b border-[#E5E3DC]">
+          <Reveal className="max-w-2xl mb-12">
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#945600] mb-3">
+              Prinsip Kerja
+            </p>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#111315] tracking-[-0.02em]">
+              Pilar Nilai Layanan Thrive
+            </h2>
+          </Reveal>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-xs">
-              <ShieldCheck className="w-8 h-8 text-amber-500 mb-4" />
-              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Safety First</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Nol kompromi dalam keselamatan. Seluruh instruktur dan peralatan outdoor kami memiliki sertifikasi resmi dan standar protokol rescue terlatih.
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-xs">
-              <Sparkles className="w-8 h-8 text-amber-500 mb-4" />
-              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Creativity</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Menolak konsep klise membosankan. Kami meracik skenario visual, tata panggung, dan dinamika interaksi yang segar serta relevan dengan zaman.
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-xs">
-              <HeartHandshake className="w-8 h-8 text-amber-500 mb-4" />
-              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Total Empathy</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Kami mendengarkan dengan tulus kekhawatiran panitia internal, menyelaraskan ekspektasi anggaran dengan hasil yang melampaui harapan.
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-xs">
-              <Award className="w-8 h-8 text-amber-500 mb-4" />
-              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Accountability</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Transparansi penuh dalam penawaran biaya tanpa biaya tersembunyi. Tepat waktu, tepat sasaran, dan akuntabel hingga laporan akhir.
-              </p>
-            </div>
+            {CORE_VALUES.map((val, idx) => {
+              const Icon = val.icon;
+              return (
+                <Reveal key={val.title} delay={idx * 60}>
+                  <div className="bg-white border border-[#E5E3DC] p-6 rounded-2xl h-full">
+                    <div className="flex items-center justify-between mb-5">
+                      <Icon className="w-6 h-6 text-[#945600]" />
+                      <span className="font-mono text-xs text-[#5C626D]">0{idx + 1}</span>
+                    </div>
+                    <h3 className="font-display font-bold text-lg text-[#111315] mb-2">
+                      {val.title}
+                    </h3>
+                    <p className="text-sm text-[#3F444D] leading-[1.6]">{val.desc}</p>
+                  </div>
+                </Reveal>
+              );
+            })}
           </div>
         </div>
 
-        {/* Bottom Contact CTA */}
-        <div className="pt-20 text-center max-w-2xl mx-auto">
-          <h2 className="font-display font-bold text-3xl text-slate-900 uppercase">
-            Ingin Berkolaborasi Bersama Kami?
+        {/* Closing CTA */}
+        <div className="pt-16 text-center max-w-2xl mx-auto">
+          <h2 className="font-display font-bold text-3xl text-[#111315] tracking-[-0.02em] [text-wrap:balance]">
+            Ingin Berdiskusi Mengenai Rencana Acara Anda?
           </h2>
-          <p className="mt-4 text-slate-600 text-sm leading-relaxed">
-            Tim konsultan acara Thrive siap berdiskusi tatap muka di kantor Anda atau via Google Meet untuk mendengarkan visi acara mendatang.
+          <p className="mt-4 text-[#3F444D] text-sm sm:text-base leading-relaxed">
+            Tim konsultan Thrive siap berdiskusi langsung di kantor Anda maupun secara daring untuk menyusun konsep dan rancangan anggaran terbaik.
           </p>
-          <div className="mt-8 flex justify-center gap-4">
+          <div className="mt-8 flex justify-center">
             <button
+              type="button"
               onClick={() => onNavigate('contact')}
-              className="bg-amber-400 hover:bg-amber-500 text-slate-950 font-display font-bold text-xs uppercase tracking-wider px-8 py-3.5 rounded-full transition-colors flex items-center gap-2 shadow-sm"
+              className="bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
-              Hubungi Kami Sekarang <ArrowUpRight className="w-4 h-4" />
+              <span>Minta Proposal Acara</span>
+              <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
         </div>

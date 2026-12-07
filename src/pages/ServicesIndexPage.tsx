@@ -1,7 +1,8 @@
 import React from 'react';
 import { PageType } from '../types';
-import { ArrowLeft, ArrowUpRight, CheckCircle2, ShieldCheck, Sparkles, Camera } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Camera } from 'lucide-react';
 import { SERVICE_SUBMENUS, SERVICE_DETAILS } from '../data/thriveData';
+import { Reveal } from '../components/Reveal';
 
 interface ServicesIndexPageProps {
   onNavigate: (page: PageType) => void;
@@ -9,127 +10,124 @@ interface ServicesIndexPageProps {
 
 export const ServicesIndexPage: React.FC<ServicesIndexPageProps> = ({ onNavigate }) => {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pt-28 pb-24">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#111315] pt-24 sm:pt-28 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center justify-between pb-6 border-b border-slate-200 text-xs text-slate-500 font-mono">
+        <div className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]">
           <div className="flex items-center gap-2">
-            <button onClick={() => onNavigate('home')} className="hover:text-amber-600 transition-colors">
+            <button
+              type="button"
+              onClick={() => onNavigate('home')}
+              className="hover:text-[#945600] transition-colors cursor-pointer"
+            >
               Beranda
             </button>
-            <span>/</span>
-            <span className="text-amber-700 font-bold">Layanan & Aktivitas</span>
+            <span aria-hidden="true">/</span>
+            <span className="text-[#945600] font-semibold">Layanan & Aktivitas</span>
           </div>
 
           <button
+            type="button"
             onClick={() => onNavigate('home')}
-            className="inline-flex items-center gap-2 text-slate-600 hover:text-amber-600 transition-colors font-semibold"
+            className="inline-flex items-center gap-1.5 text-[#3F444D] hover:text-[#111315] transition-colors font-medium cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali ke Beranda</span>
           </button>
         </div>
 
         {/* Hero */}
-        <div className="py-12 border-b border-slate-200 max-w-4xl">
-          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-amber-700 font-bold mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            End-To-End Experience Solutions
-          </div>
-          <h1 className="font-display font-bold text-4xl sm:text-6xl text-slate-900 uppercase tracking-tight">
+        <div className="py-12 border-b border-[#E5E3DC] max-w-3xl">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#945600] mb-3">
+            Solusi Acara Menyeluruh
+          </p>
+          <h1 className="font-display font-bold text-4xl sm:text-5xl text-[#111315] tracking-[-0.02em] leading-[1.06] [text-wrap:balance]">
             Spesialisasi Acara & Aktivitas
           </h1>
-          <p className="mt-4 text-slate-600 text-base sm:text-lg leading-relaxed">
-            Setiap acara memiliki dinamika dan tujuan yang berbeda. Temukan spesialisasi yang sesuai dengan kebutuhan organisasi Anda di bawah ini, lengkap dengan contoh foto dan video dokumentasi kegiatan.
+          <p className="mt-4 text-[#3F444D] text-base sm:text-lg leading-[1.65]">
+            Setiap acara memiliki dinamika dan tujuan yang berbeda. Pilih kategori di bawah untuk melihat rincian modul kegiatan, simulasi jadwal, serta dokumentasi foto dan video resmi.
           </p>
         </div>
 
-        {/* 4 Cards Grid with Real Event Photography & Video */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 py-16">
+        {/* 4 Category Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 py-14">
           {SERVICE_SUBMENUS.map((sub, idx) => {
             const detail = SERVICE_DETAILS[sub.id];
             const photoCount = detail?.galleryImages.filter((m) => m.mediaType !== 'video').length || 0;
             const videoCount = detail?.galleryImages.filter((m) => m.mediaType === 'video').length || 0;
+
             return (
-              <div
-                key={sub.id}
-                className="bg-white border border-slate-200 hover:border-amber-400 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
-              >
-                {/* Photo showcase banner */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
-                  <img
-                    src={detail?.heroImage || sub.image}
-                    alt={sub.title}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+              <Reveal key={sub.id} delay={idx * 60}>
+                <article className="bg-white border border-[#E5E3DC] hover:border-[#111315] rounded-2xl overflow-hidden transition-colors duration-150 flex flex-col justify-between h-full group">
+                  {/* Photo Banner */}
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#111315]">
+                    <img
+                      src={detail?.heroImage || sub.image}
+                      alt={sub.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/85 via-[#111315]/25 to-transparent" />
 
-                  {/* Top tags */}
-                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                    <span className="text-xs uppercase font-mono tracking-wider px-3 py-1 bg-white/90 backdrop-blur-md text-slate-900 font-bold rounded-full shadow-sm">
-                      Kategori 0{idx + 1} // {sub.category}
-                    </span>
-                    {sub.badge && (
-                      <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-mono shadow-sm">
-                        {sub.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Media summary */}
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs">
-                    <div className="flex items-center gap-1.5 bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-full text-[10px] text-white/90 font-mono">
-                      <Camera className="w-3 h-3 text-amber-400" />
-                      <span>{photoCount} Foto & {videoCount} Video Dokumentasi</span>
+                    <div className="absolute bottom-4 left-5 right-5 flex flex-col gap-1 text-white">
+                      <div className="flex items-center justify-between text-xs font-mono text-[#F5B700]">
+                        <span>
+                          0{idx + 1} · {sub.category}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 text-white/90">
+                          <Camera className="w-3.5 h-3.5 text-[#F5B700]" />
+                          {photoCount} Foto · {videoCount} Video
+                        </span>
+                      </div>
+                      <h2 className="font-display font-bold text-2xl sm:text-[26px] text-white leading-snug">
+                        {sub.title}
+                      </h2>
                     </div>
                   </div>
-                </div>
 
-                {/* Content body */}
-                <div className="p-6 sm:p-8 flex flex-col justify-between flex-1">
-                  <div>
-                    <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 group-hover:text-amber-700 transition-colors">
-                      {sub.title}
-                    </h2>
+                  {/* Body */}
+                  <div className="p-6 sm:p-8 flex flex-col justify-between flex-1">
+                    <div>
+                      <p className="text-sm text-[#3F444D] leading-[1.65]">
+                        {sub.tagline}
+                      </p>
 
-                    <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-                      {sub.tagline}
-                    </p>
-
-                    {/* Highlights of activities */}
-                    <div className="mt-6 pt-5 border-t border-slate-100 space-y-2">
-                      <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-                        Contoh Modul / Aktivitas:
-                      </span>
-                      <div className="flex flex-wrap gap-2">
-                        {detail?.activities.slice(0, 3).map((act, i) => (
-                          <span key={i} className="text-xs px-3 py-1 bg-slate-100 border border-slate-200 rounded-lg text-slate-700 font-medium">
-                            {act}
-                          </span>
-                        ))}
+                      <div className="mt-6 pt-5 border-t border-[#E5E3DC]">
+                        <span className="text-xs font-medium text-[#5C626D] block mb-2.5">
+                          Contoh Modul & Aktivitas:
+                        </span>
+                        <ul className="space-y-1.5 text-xs text-[#111315] font-medium">
+                          {detail?.activities.slice(0, 3).map((act, i) => (
+                            <li key={i} className="flex items-baseline gap-2">
+                              <span className="font-mono text-[#945600]">0{i + 1}</span>
+                              <span>{act}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Footer actions */}
-                  <div className="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
-                    <div>
-                      <span className="text-[11px] text-slate-500 block">Estimasi Investasi:</span>
-                      <span className="font-display font-bold text-base text-amber-700">
-                        {detail?.startingPrice}
-                      </span>
+                    <div className="mt-8 pt-5 border-t border-[#E5E3DC] flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <span className="text-xs text-[#5C626D] block">Estimasi Investasi</span>
+                        <span className="font-display font-bold text-base text-[#945600] tabular-nums">
+                          {detail?.startingPrice}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(sub.id)}
+                        className="bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                      >
+                        <span>Buka Rincian</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </button>
                     </div>
-
-                    <button
-                      onClick={() => onNavigate(sub.id)}
-                      className="bg-amber-400 hover:bg-amber-500 text-slate-950 font-display font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-full transition-colors flex items-center gap-1.5 shadow-sm"
-                    >
-                      Buka Rincian <ArrowUpRight className="w-4 h-4" />
-                    </button>
                   </div>
-                </div>
-              </div>
+                </article>
+              </Reveal>
             );
           })}
         </div>

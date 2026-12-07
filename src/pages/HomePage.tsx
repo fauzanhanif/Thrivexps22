@@ -1,452 +1,562 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { PageType } from '../types';
-import { 
-  ArrowUpRight, 
-  Users, 
-  ShieldCheck, 
-  Compass, 
-  Layers, 
-  MapPin, 
-  CheckCircle2, 
-  Star, 
-  Sparkles,
-  PhoneCall
+import {
+  ArrowUpRight,
+  MapPin,
+  Users,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
 } from 'lucide-react';
-import { SERVICE_SUBMENUS, CLIENT_LOGOS } from '../data/thriveData';
-import { ThriveLogo } from '../components/ThriveLogo';
+import {
+  SERVICE_SUBMENUS,
+  PORTFOLIO_PROJECTS,
+  CLIENT_LOGOS,
+  HERO_BACKDROP_SLIDES,
+} from '../data/thriveData';
+import { CanvasSurface } from '../components/CanvasSurface';
+import { Reveal } from '../components/Reveal';
 
 interface HomePageProps {
   onNavigate: (page: PageType) => void;
 }
 
+const PHILOSOPHY_PILLARS = [
+  {
+    num: '01',
+    title: 'Create',
+    description:
+      'Merancang konsep orisinil, narasi acara yang kuat, dan skenario aktivitas yang selaras dengan karakter organisasi Anda.',
+  },
+  {
+    num: '02',
+    title: 'Connect',
+    description:
+      'Menghubungkan setiap peserta lewat kebersamaan nyata di luar rutinitas kantor, meruntuhkan sekat antarunit, dan menumbuhkan rasa saling percaya.',
+  },
+  {
+    num: '03',
+    title: 'Grow',
+    description:
+      'Mendorong individu dan tim bertumbuh bersama, memperkuat ketangguhan kolaborasi, dan kembali bekerja dengan energi baru.',
+  },
+];
+
+const EXECUTION_STEPS = [
+  {
+    step: '01',
+    name: 'Listen',
+    detail: 'Memahami sasaran strategis, profil peserta, dinamika tim, dan batasan anggaran acara.',
+  },
+  {
+    step: '02',
+    name: 'Create',
+    detail: 'Menyusun konsep tematik, modul aktivitas, tata visual, dan alur pengalaman peserta.',
+  },
+  {
+    step: '03',
+    name: 'Plan',
+    detail: 'Mengunci venue, transportasi, konsumsi, perizinan, serta rencana kontinjensi lapangan.',
+  },
+  {
+    step: '04',
+    name: 'Execute',
+    detail: 'Show director, fasilitator, dan kru lapangan mengawal kelancaran agenda detik demi detik.',
+  },
+  {
+    step: '05',
+    name: 'Evaluate',
+    detail: 'Serah terima video highlight, arsip foto resolusi tinggi, dan rangkuman observasi kegiatan.',
+  },
+];
+
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches || isPaused) return;
+
+    const timer = window.setInterval(() => {
+      if (!document.hidden) {
+        setActiveSlide((prev) => (prev + 1) % HERO_BACKDROP_SLIDES.length);
+      }
+    }, 4500);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  const currentSlide = HERO_BACKDROP_SLIDES[activeSlide];
+
+  const handlePrevSlide = () => {
+    setActiveSlide((prev) => (prev - 1 + HERO_BACKDROP_SLIDES.length) % HERO_BACKDROP_SLIDES.length);
+  };
+
+  const handleNextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % HERO_BACKDROP_SLIDES.length);
+  };
+
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      {/* 1. HERO SECTION (Bright, Fresh & Airy) */}
-      <section className="relative min-h-[90vh] flex flex-col justify-center pt-32 pb-20 overflow-hidden bg-gradient-to-b from-amber-50/50 via-white to-slate-50/50 border-b border-slate-200">
-        {/* Subtle geometric dot matrix */}
-        <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
-          <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px]" />
-          <div className="absolute top-20 right-10 w-96 h-96 bg-amber-200/30 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-[#FAF9F6] text-[#111315]">
+      {/* 1. HERO SECTION */}
+      <section className="relative pt-28 pb-12 sm:pt-36 sm:pb-16 overflow-hidden border-b border-[#E5E3DC] bg-[#FAF9F6]">
+        {/* Real Event Activity Photo Slideshow Backdrop */}
+        <div aria-hidden="true" className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#EAE6DC]">
+          {HERO_BACKDROP_SLIDES.map((slide, idx) => {
+            const isActive = idx === activeSlide;
+            return (
+              <div
+                key={slide.url}
+                className={`absolute inset-0 transition-opacity duration-1000 ease-out motion-reduce:transition-none ${
+                  isActive ? 'opacity-100 z-[1]' : 'opacity-0 z-0'
+                }`}
+              >
+                <img
+                  src={slide.url}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  loading="eager"
+                  decoding="async"
+                  className={`w-full h-full object-cover object-center saturate-[0.92] contrast-[1.03] transition-transform duration-[5500ms] ease-out motion-reduce:transition-none motion-reduce:transform-none ${
+                    isActive ? 'scale-[1.04]' : 'scale-100'
+                  }`}
+                />
+              </div>
+            );
+          })}
+          {/* Measured warm-paper contrast scrim so slideshow photos shine clearly on the right while left typography stays crisp AA+ */}
+          <div className="absolute inset-0 z-[2] bg-gradient-to-b from-[#FAF9F6]/90 via-[#FAF9F6]/78 to-[#FAF9F6]/94 lg:bg-gradient-to-r lg:from-[#FAF9F6]/96 lg:via-[#FAF9F6]/86 lg:to-[#FAF9F6]/20" />
+          <div className="absolute inset-0 z-[2] bg-gradient-to-b from-[#FAF9F6]/60 via-transparent to-[#FAF9F6]/92" />
         </div>
+
+        <CanvasSurface variant="light" className="z-[1] opacity-55" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Headline & Intro */}
-            <div className="lg:col-span-7">
-              {/* Eyebrow badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-300 bg-amber-50 text-amber-800 text-xs uppercase tracking-wider font-semibold mb-6 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                Corporate Event • Gathering • Team Building • Adventure
-              </div>
+          <div className="max-w-2xl lg:max-w-3xl py-2 sm:py-4">
+            {/* Editorial Hero Lockup */}
+            <div>
+              <p
+                style={{ '--enter-index': 0 } as React.CSSProperties}
+                className="hero-enter text-xs font-medium uppercase tracking-[0.16em] text-[#945600] mb-5"
+              >
+                Corporate Event · Team Building · Outbound · Adventure
+              </p>
 
-              {/* Headline */}
-              <h1 className="font-display font-bold text-4xl sm:text-6xl md:text-7xl tracking-tight text-slate-900 uppercase leading-[0.98]">
-                We Don't Just Organize Events<span className="text-amber-500">.</span>
-                <br />
-                <span className="text-slate-500">We Create</span>{' '}
-                <span className="text-slate-900 underline decoration-amber-400 decoration-4 underline-offset-8">
+              <h1
+                style={{ '--enter-index': 1 } as React.CSSProperties}
+                className="hero-enter font-display font-bold text-[clamp(2.35rem,4.5vw,4.15rem)] tracking-[-0.03em] text-[#111315] leading-[1.03] [text-wrap:balance]"
+              >
+                We Don’t Just Organize Events.{' '}
+                <span className="text-[#5C626D]">We Create</span>{' '}
+                <span className="underline decoration-[#F5B700] decoration-4 underline-offset-[10px]">
                   Experiences
                 </span>
-                <span className="text-amber-500">.</span>
+                <span className="text-[#945600]">.</span>
               </h1>
 
-              {/* Subtitle */}
-              <p className="mt-6 text-lg sm:text-xl text-slate-600 font-normal leading-relaxed max-w-2xl">
-                THRIVE EXPERIENCE membantu perusahaan, instansi, dan kelompok menciptakan kegiatan yang terencana, profesional, kreatif, dan berkesan mendalam di seluruh Indonesia.
+              <p
+                style={{ '--enter-index': 2 } as React.CSSProperties}
+                className="hero-enter mt-6 text-base sm:text-lg text-[#3F444D] leading-[1.65] max-w-[54ch]"
+              >
+                Thrive Experience membantu perusahaan, instansi pendidikan, dan komunitas merancang kegiatan gathering, outbound, hingga ekspedisi luar ruang yang terencana rapi dan berdampak nyata di seluruh Indonesia.
               </p>
 
-              {/* Official Brand Tagline Bar */}
-              <div className="mt-6 inline-flex items-center gap-3 py-2.5 px-4 bg-white border border-slate-200 rounded-xl shadow-xs">
-                <span className="text-[11px] uppercase font-mono text-slate-400 font-bold">Brand Tagline:</span>
-                <div className="text-xs font-black tracking-[0.2em] text-slate-900 uppercase flex items-center gap-2">
-                  <span>CREATE</span>
-                  <span className="text-amber-500 font-black">•</span>
-                  <span>CONNECT</span>
-                  <span className="text-amber-500 font-black">•</span>
-                  <span>GROW</span>
-                </div>
-              </div>
-
-              {/* Hero CTAs */}
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div
+                style={{ '--enter-index': 3 } as React.CSSProperties}
+                className="hero-enter mt-8 flex flex-wrap items-center gap-4"
+              >
                 <button
+                  type="button"
                   onClick={() => onNavigate('contact')}
-                  className="inline-flex items-center gap-2.5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-display font-bold text-sm uppercase tracking-wider px-8 py-4 rounded-full transition-all duration-200 shadow-md hover:shadow-lg hover:scale-[1.02]"
+                  className="inline-flex items-center gap-2 bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-sm px-7 py-3.5 rounded-xl transition-colors duration-150 cursor-pointer"
                 >
-                  Rencanakan Event Anda <ArrowUpRight className="w-5 h-5" />
+                  <span>Minta Proposal Acara</span>
+                  <ArrowUpRight className="w-4 h-4" />
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => onNavigate('services')}
-                  className="inline-flex items-center gap-2 border border-slate-300 hover:border-slate-400 bg-white hover:bg-slate-50 text-slate-800 font-display font-semibold text-sm uppercase tracking-wider px-7 py-4 rounded-full transition-all duration-200 shadow-sm"
+                  className="inline-flex items-center gap-2 border border-[#CFC9BC] hover:border-[#111315] bg-white hover:bg-[#F3F1EC] text-[#111315] font-medium text-sm px-6 py-3.5 rounded-xl transition-colors duration-150 cursor-pointer"
                 >
-                  Lihat Layanan & Aktivitas <ArrowUpRight className="w-4 h-4" />
+                  <span>Jelajahi Layanan</span>
+                  <ArrowUpRight className="w-4 h-4 text-[#5C626D]" />
                 </button>
               </div>
             </div>
+          </div>
 
-            {/* Right Column: Full Official Logo Display Card */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="w-full max-w-md bg-white border border-slate-200 hover:border-amber-400 rounded-3xl p-8 sm:p-10 shadow-xl shadow-slate-200/50 relative overflow-hidden transition-all duration-300">
-                <div className="absolute top-0 right-0 w-44 h-44 bg-amber-100/60 rounded-full blur-3xl pointer-events-none" />
-                <div className="relative z-10">
-                  <ThriveLogo variant="full" />
+          {/* Bottom Location & Slideshow Control Bar */}
+          <div className="mt-12 pt-4 border-t border-[#E5E3DC]">
+            {/* Slim clickable slide progress indicators */}
+            <div
+              className="grid grid-cols-6 gap-2 mb-3"
+              role="tablist"
+              aria-label="Pilih foto latar kegiatan"
+            >
+              {HERO_BACKDROP_SLIDES.map((slide, idx) => {
+                const isSelected = idx === activeSlide;
+                return (
+                  <button
+                    key={slide.url}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    aria-label={`Slide ${idx + 1}: ${slide.label}`}
+                    onClick={() => setActiveSlide(idx)}
+                    className="group py-2 flex items-center cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-[#B46900] focus-visible:outline-offset-2"
+                  >
+                    <span
+                      className={`block w-full h-[3px] rounded-full transition-colors duration-200 ${
+                        isSelected
+                          ? 'bg-[#945600]'
+                          : 'bg-[#CFC9BC]/80 group-hover:bg-[#945600]/50'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs text-[#3F444D]">
+              <div className="flex items-center gap-2 font-medium">
+                <MapPin className="w-4 h-4 text-[#945600] shrink-0" />
+                <span>Bogor, Jawa Barat — Melayani Jabodetabek, Jawa Barat & Seluruh Indonesia</span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-mono font-semibold text-[#945600] tabular-nums">
+                    0{activeSlide + 1} / 0{HERO_BACKDROP_SLIDES.length}
+                  </span>
+                  <span aria-hidden="true" className="text-[#CFC9BC]">·</span>
+                  <span className="font-medium text-[#111315]">{currentSlide.label}</span>
+                  <span aria-hidden="true" className="hidden sm:inline text-[#CFC9BC]">·</span>
+                  <span className="hidden sm:inline text-[#5C626D]">{currentSlide.location}</span>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handlePrevSlide}
+                    aria-label="Foto kegiatan sebelumnya"
+                    className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg border border-[#CFC9BC] bg-white/90 hover:bg-white hover:border-[#111315] text-[#111315] inline-flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsPaused((p) => !p)}
+                    aria-label={isPaused ? 'Putar slideshow otomatis' : 'Jeda slideshow otomatis'}
+                    aria-pressed={isPaused}
+                    className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg border border-[#CFC9BC] bg-white/90 hover:bg-white hover:border-[#111315] text-[#111315] inline-flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextSlide}
+                    aria-label="Foto kegiatan berikutnya"
+                    className="w-11 h-11 sm:w-10 sm:h-10 rounded-lg border border-[#CFC9BC] bg-white/90 hover:bg-white hover:border-[#111315] text-[#111315] inline-flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
             </div>
           </div>
-
-          {/* Hero Bottom Meta info */}
-          <div className="mt-16 pt-8 border-t border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-6 text-xs uppercase tracking-wider text-slate-500">
-            <div className="flex items-center gap-2 font-medium text-slate-700">
-              <MapPin className="w-4 h-4 text-amber-600" />
-              <span>Bogor, Jawa Barat — Melayani Jabodetabek, Jabar & Seluruh Indonesia</span>
-            </div>
-            <div className="flex items-center gap-4 font-semibold">
-              <span className="text-slate-900">Create</span>
-              <span className="text-amber-500">•</span>
-              <span className="text-slate-900">Connect</span>
-              <span className="text-amber-500">•</span>
-              <span className="text-slate-900">Grow</span>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* 2. STATS BAR (Clean & High Contrast) */}
-      <section className="bg-slate-900 text-white py-12">
+      {/* 2. IMPACT METRICS BAR (Dark Matte Canvas with Hairline Grid) */}
+      <section className="relative bg-[#111315] text-white border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <div className="border-l-2 border-amber-400 pl-4">
-              <div className="font-display font-bold text-3xl sm:text-4xl text-white">500+</div>
-              <p className="text-xs uppercase tracking-wider text-slate-400 mt-1">Acara Terselenggara</p>
-            </div>
-            <div className="border-l-2 border-amber-400 pl-4">
-              <div className="font-display font-bold text-3xl sm:text-4xl text-amber-400">45.000+</div>
-              <p className="text-xs uppercase tracking-wider text-slate-400 mt-1">Peserta Berdaya</p>
-            </div>
-            <div className="border-l-2 border-amber-400 pl-4">
-              <div className="font-display font-bold text-3xl sm:text-4xl text-white">99.4%</div>
-              <p className="text-xs uppercase tracking-wider text-slate-400 mt-1">Tingkat Kepuasan</p>
-            </div>
-            <div className="border-l-2 border-amber-400 pl-4">
-              <div className="font-display font-bold text-3xl sm:text-4xl text-amber-400">100%</div>
-              <p className="text-xs uppercase tracking-wider text-slate-400 mt-1">Kru Lapangan Tersertifikasi</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. BRAND PHILOSOPHY: CREATE - CONNECT - GROW */}
-      <section className="py-24 border-b border-slate-200 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <span className="text-xs uppercase tracking-[0.25em] text-amber-700 font-bold block mb-3">
-              Filosofi & Keyakinan Kami
-            </span>
-            <h2 className="font-display font-bold text-3xl sm:text-5xl text-slate-900 uppercase leading-tight">
-              Sebuah event lebih dari sekadar susunan rundown jadwal.
-            </h2>
-            <p className="mt-5 text-slate-600 text-base sm:text-lg leading-relaxed">
-              Kami percaya event adalah sarana transformatif. Sebuah kesempatan berharga untuk merajut kedekatan emosional, menumbuhkan kepercayaan tim, menyalakan gairah kerja, dan mencetak kenangan hangat yang terus diingat.
-            </p>
-          </div>
-
-          {/* 3 Pillars in Clean Card Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
-            <div className="bg-white border border-slate-200 p-8 rounded-2xl shadow-sm hover:shadow-md hover:border-amber-400 transition-all duration-200 group">
-              <span className="font-display font-bold text-4xl text-slate-200 group-hover:text-amber-500 transition-colors">
-                01
-              </span>
-              <h3 className="font-display font-bold text-2xl text-slate-900 mt-3 group-hover:text-amber-700 transition-colors">
-                CREATE
-              </h3>
-              <p className="text-sm text-slate-600 mt-3 leading-relaxed">
-                Menciptakan konsep orisinil, narasi acara yang kuat, dan skenario aktivitas yang dirancang selaras dengan karakter audiens organisasi Anda.
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-8 rounded-2xl shadow-sm hover:shadow-md hover:border-amber-400 transition-all duration-200 group">
-              <span className="font-display font-bold text-4xl text-slate-200 group-hover:text-amber-500 transition-colors">
-                02
-              </span>
-              <h3 className="font-display font-bold text-2xl text-slate-900 mt-3 group-hover:text-amber-700 transition-colors">
-                CONNECT
-              </h3>
-              <p className="text-sm text-slate-600 mt-3 leading-relaxed">
-                Menghubungkan orang lewat kebersamaan nyata di luar kantor, meruntuhkan batasan hierarki, dan membangun rasa saling percaya tanpa rasa canggung.
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-8 rounded-2xl shadow-sm hover:shadow-md hover:border-amber-400 transition-all duration-200 group">
-              <span className="font-display font-bold text-4xl text-slate-200 group-hover:text-amber-500 transition-colors">
-                03
-              </span>
-              <h3 className="font-display font-bold text-2xl text-slate-900 mt-3 group-hover:text-amber-700 transition-colors">
-                GROW
-              </h3>
-              <p className="text-sm text-slate-600 mt-3 leading-relaxed">
-                Mendorong setiap individu dan divisi untuk bertumbuh bersama, memperkuat resiliensi, dan kembali ke tempat kerja dengan energi yang berlipat ganda.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. CORE SERVICES & SUB-MENUS SHOWCASE WITH COPYRIGHT-FREE PHOTOS */}
-      <section className="py-24 border-b border-slate-200 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16">
-            <div>
-              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-amber-700 font-bold mb-3">
-                <Sparkles className="w-3.5 h-3.5" />
-                Layanan & Aktivitas Utama
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
+            <div className="py-8 sm:px-6 first:pl-0">
+              <div className="font-display font-bold text-3xl sm:text-4xl text-white tabular-nums">
+                500+
               </div>
-              <h2 className="font-display font-bold text-3xl sm:text-5xl text-slate-900 uppercase">
+              <p className="text-xs text-[#C7CDD6] mt-1.5">Acara Terselenggara</p>
+            </div>
+            <div className="py-8 px-4 sm:px-6">
+              <div className="font-display font-bold text-3xl sm:text-4xl text-[#F5B700] tabular-nums">
+                45.000+
+              </div>
+              <p className="text-xs text-[#C7CDD6] mt-1.5">Peserta Terlibat</p>
+            </div>
+            <div className="py-8 sm:px-6">
+              <div className="font-display font-bold text-3xl sm:text-4xl text-white tabular-nums">
+                99.4%
+              </div>
+              <p className="text-xs text-[#C7CDD6] mt-1.5">Tingkat Kepuasan Klien</p>
+            </div>
+            <div className="py-8 px-4 sm:px-6 last:pr-0">
+              <div className="font-display font-bold text-3xl sm:text-4xl text-[#F5B700] tabular-nums">
+                100%
+              </div>
+              <p className="text-xs text-[#C7CDD6] mt-1.5">Kru Lapangan Tersertifikasi</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. BRAND PHILOSOPHY: CREATE · CONNECT · GROW */}
+      <section className="py-20 sm:py-24 border-b border-[#E5E3DC] bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-14">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#945600] mb-3">
+                Filosofi Layanan
+              </p>
+              <h2 className="font-display font-bold text-3xl sm:text-5xl text-[#111315] tracking-[-0.02em] leading-[1.06] [text-wrap:balance]">
+                Sebuah acara lebih dari sekadar susunan jadwal.
+              </h2>
+            </div>
+            <p className="lg:col-span-5 text-sm sm:text-base text-[#3F444D] leading-[1.65]">
+              Kami merancang setiap momen sebagai ruang tumbuh bersama untuk memperkuat kedekatan emosional, komunikasi lintas tim, dan kenangan yang bertahan lama.
+            </p>
+          </Reveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-[#E5E3DC] divide-y md:divide-y-0 md:divide-x divide-[#E5E3DC]">
+            {PHILOSOPHY_PILLARS.map((pillar, idx) => (
+              <Reveal key={pillar.num} delay={idx * 70} className="py-8 md:px-8 first:md:pl-0 last:md:pr-0">
+                <span className="font-mono text-xs font-semibold text-[#945600] block mb-3">
+                  {pillar.num}
+                </span>
+                <h3 className="font-display font-bold text-2xl text-[#111315]">
+                  {pillar.title}
+                </h3>
+                <p className="text-sm text-[#3F444D] mt-3 leading-[1.65]">
+                  {pillar.description}
+                </p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. CORE SERVICES & ACTIVITIES */}
+      <section className="py-20 sm:py-24 border-b border-[#E5E3DC] bg-[#FAF9F6]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div className="max-w-2xl">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#945600] mb-3">
+                Layanan & Aktivitas Utama
+              </p>
+              <h2 className="font-display font-bold text-3xl sm:text-5xl text-[#111315] tracking-[-0.02em] leading-[1.06] [text-wrap:balance]">
                 Pilih Kategori Pengalaman Anda
               </h2>
             </div>
-            <p className="mt-4 md:mt-0 text-slate-500 text-sm max-w-md">
-              Klik pada sub-layanan di bawah untuk membuka halaman rincian lengkap, dokumentasi foto, simulasi rundown, dan konsultasi.
-            </p>
-          </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('services')}
+              className="self-start md:self-auto text-sm font-semibold text-[#945600] hover:text-[#111315] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <span>Lihat ringkasan semua layanan</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </Reveal>
 
-          {/* 4 Cards Grid with Real Copyright-Free Photos */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
             {SERVICE_SUBMENUS.map((service, idx) => (
-              <div
-                key={service.id}
-                onClick={() => onNavigate(service.id)}
-                className="bg-white border border-slate-200 hover:border-amber-400 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group flex flex-col justify-between"
-              >
-                {/* Photo Banner */}
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
-                  <img
-                    src={service.image}
-                    alt={service.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-                  
-                  {/* Top floating badge */}
-                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                    <span className="text-xs uppercase font-mono tracking-wider px-3 py-1 bg-white/90 backdrop-blur-md text-slate-900 font-bold rounded-full shadow-sm">
-                      0{idx + 1} // {service.category}
-                    </span>
-                    {service.badge && (
-                      <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-mono shadow-sm">
-                        {service.badge}
-                      </span>
-                    )}
-                  </div>
+              <Reveal key={service.id} delay={idx * 60}>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(service.id)}
+                  className="w-full text-left bg-white border border-[#E5E3DC] hover:border-[#111315] rounded-2xl overflow-hidden transition-colors duration-150 group flex flex-col h-full cursor-pointer"
+                >
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#111315]">
+                    <img
+                      src={service.image}
+                      alt={service.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/85 via-[#111315]/25 to-transparent" />
 
-                  {/* Title overlay on bottom of image */}
-                  <div className="absolute bottom-4 left-4 right-4">
-                    <h3 className="font-display font-bold text-xl sm:text-2xl text-white group-hover:text-amber-300 transition-colors drop-shadow-sm">
-                      {service.title}
-                    </h3>
-                  </div>
-                </div>
-
-                {/* Card Content Description */}
-                <div className="p-6 sm:p-8 flex flex-col justify-between flex-1">
-                  <p className="text-slate-600 text-sm leading-relaxed mb-6">
-                    {service.tagline}
-                  </p>
-
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-amber-700 group-hover:text-amber-800 transition-colors">
-                      Buka Rincian & Dokumentasi Foto
-                    </span>
-                    <div className="w-9 h-9 rounded-full bg-amber-100 group-hover:bg-amber-400 text-amber-900 group-hover:text-slate-950 flex items-center justify-center transition-all">
-                      <ArrowUpRight className="w-4 h-4" />
+                    <div className="absolute bottom-4 left-5 right-5">
+                      <div className="flex items-center gap-2 text-xs font-mono text-[#F5B700] mb-1">
+                        <span>0{idx + 1}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{service.category}</span>
+                      </div>
+                      <h3 className="font-display font-bold text-xl sm:text-2xl text-white leading-snug">
+                        {service.title}
+                      </h3>
                     </div>
                   </div>
-                </div>
-              </div>
-            ))}
-          </div>
 
-          <div className="mt-12 text-center">
-            <button
-              onClick={() => onNavigate('services')}
-              className="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-display font-bold text-xs uppercase tracking-wider px-8 py-3.5 rounded-full transition-colors shadow-sm"
-            >
-              Lihat Halaman Lengkap Semua Layanan <ArrowUpRight className="w-4 h-4" />
-            </button>
+                  <div className="p-6 flex flex-col justify-between flex-1 w-full">
+                    <p className="text-[#3F444D] text-sm leading-[1.6]">
+                      {service.tagline}
+                    </p>
+
+                    <div className="mt-5 pt-4 border-t border-[#E5E3DC] flex items-center justify-between text-xs font-semibold text-[#111315] group-hover:text-[#945600] transition-colors">
+                      <span>Buka rincian & dokumentasi kegiatan</span>
+                      <ArrowUpRight className="w-4 h-4 shrink-0" />
+                    </div>
+                  </div>
+                </button>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
       {/* 5. 5-STEP EXECUTION FRAMEWORK */}
-      <section className="py-24 bg-slate-50 border-b border-slate-200">
+      <section className="py-20 sm:py-24 bg-white border-b border-[#E5E3DC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="text-xs uppercase tracking-[0.25em] text-amber-700 font-bold block mb-3">
-            Standar Eksekusi Profesional
-          </span>
-          <h2 className="font-display font-bold text-3xl sm:text-5xl text-slate-900 uppercase mb-16">
-            5 Tahap Eksekusi Tanpa Celah
-          </h2>
+          <Reveal className="max-w-2xl mb-12">
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#945600] mb-3">
+              Standar Eksekusi
+            </p>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#111315] tracking-[-0.02em] leading-[1.08] [text-wrap:balance]">
+              5 Tahap Pelaksanaan Tanpa Celah
+            </h2>
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
-              <span className="text-xs font-mono text-amber-600 font-bold block mb-2">TAHAP 01</span>
-              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Listen</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Mendengarkan sasaran strategis, ekspektasi manajemen, profil peserta, dan batasan anggaran perusahaan.
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
-              <span className="text-xs font-mono text-amber-600 font-bold block mb-2">TAHAP 02</span>
-              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Create</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Menyusun konsep tematik, dinamika permainan, visual panggung 3D, dan narasi acara yang menyentuh.
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
-              <span className="text-xs font-mono text-amber-600 font-bold block mb-2">TAHAP 03</span>
-              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Plan</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Mengunci venue, akomodasi, katering, perizinan, sound lighting, serta simulasi kontinjensi darurat.
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
-              <span className="text-xs font-mono text-amber-600 font-bold block mb-2">TAHAP 04</span>
-              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Execute</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Show director, stage manager, fasilitator, dan tim medis mengawal kelancaran acara detik demi detik.
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
-              <span className="text-xs font-mono text-amber-600 font-bold block mb-2">TAHAP 05</span>
-              <h3 className="font-display font-bold text-lg text-slate-900 mb-2">Evaluate</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Penyampaian video aftermovie, arsip foto resolusi tinggi, dan laporan observasi dinamika tim untuk HRD.
-              </p>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-t border-b border-[#E5E3DC] divide-y sm:divide-y-0 sm:divide-x divide-[#E5E3DC]">
+            {EXECUTION_STEPS.map((item, idx) => (
+              <Reveal key={item.step} delay={idx * 50} className="py-6 sm:px-5 first:sm:pl-0 last:sm:pr-0">
+                <span className="font-mono text-xs font-semibold text-[#945600] block mb-2">
+                  Tahap {item.step}
+                </span>
+                <h3 className="font-display font-bold text-lg text-[#111315] mb-2">
+                  {item.name}
+                </h3>
+                <p className="text-xs text-[#5C626D] leading-[1.6]">
+                  {item.detail}
+                </p>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 6. CLIENT LOGOS & TRUST */}
-      <section className="py-20 border-b border-slate-200 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="text-xs uppercase tracking-[0.25em] text-slate-400 font-bold block mb-8">
-            Dipercaya Oleh Perusahaan Terkemuka di Seluruh Indonesia
-          </span>
+      {/* 6. VERIFIED CLIENTS & REAL CASE PROOF */}
+      <section className="py-20 sm:py-24 border-b border-[#E5E3DC] bg-[#FAF9F6]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div className="max-w-2xl">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#945600] mb-3">
+                Klien & Jejak Pelaksanaan Nyata
+              </p>
+              <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#111315] tracking-[-0.02em] leading-[1.08] [text-wrap:balance]">
+                Rekam Jejak Kegiatan Bersama Mitra
+              </h2>
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto items-center">
+            <button
+              type="button"
+              onClick={() => onNavigate('portfolio')}
+              className="self-start md:self-auto text-sm font-semibold text-[#945600] hover:text-[#111315] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <span>Buka halaman portofolio lengkap</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </Reveal>
+
+          {/* Verified Clients Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
             {CLIENT_LOGOS.map((client, i) => (
               <div
-                key={i}
-                className="p-5 border border-slate-200 bg-slate-50 rounded-xl text-sm font-semibold text-slate-800 hover:text-amber-700 hover:border-amber-300 transition-all shadow-xs"
+                key={client}
+                className="bg-white border border-[#E5E3DC] rounded-xl px-5 py-4 flex items-center justify-between"
               >
-                {client}
+                <span className="font-display font-bold text-base text-[#111315]">{client}</span>
+                <span className="font-mono text-xs text-[#5C626D]">0{i + 1}</span>
               </div>
             ))}
           </div>
 
-          <div className="mt-12">
-            <button
-              onClick={() => onNavigate('portfolio')}
-              className="text-xs uppercase tracking-wider text-amber-700 font-bold hover:underline inline-flex items-center gap-1.5"
-            >
-              Lihat Studi Kasus Proyek Sebelumnya <ArrowUpRight className="w-4 h-4" />
-            </button>
+          {/* 3 Real Case Evidence Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {PORTFOLIO_PROJECTS.map((proj, idx) => (
+              <Reveal key={proj.id} delay={idx * 70}>
+                <article className="bg-white border border-[#E5E3DC] rounded-2xl overflow-hidden flex flex-col h-full">
+                  {proj.imageUrl && (
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#111315]">
+                      <img
+                        src={proj.imageUrl}
+                        alt={proj.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/75 via-transparent to-transparent" />
+                      <div className="absolute bottom-3 left-4 right-4 text-xs font-medium text-white flex items-center justify-between">
+                        <span>{proj.client}</span>
+                        <span className="font-mono">{proj.year}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                      <div className="text-xs text-[#945600] font-medium mb-1.5">
+                        {proj.category}
+                      </div>
+                      <h3 className="font-display font-bold text-lg text-[#111315] leading-snug">
+                        {proj.title}
+                      </h3>
+                      <p className="text-sm text-[#3F444D] mt-3 leading-[1.6]">
+                        {proj.outcome}
+                      </p>
+                    </div>
+
+                    <div className="mt-5 pt-4 border-t border-[#E5E3DC] flex flex-wrap items-center gap-3 text-xs font-mono text-[#5C626D]">
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-[#945600]" />
+                        {proj.location.split(',')[0]}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="w-3.5 h-3.5 text-[#945600]" />
+                        {proj.participants} Peserta
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5 text-[#945600]" />
+                        {proj.year}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 7. TESTIMONIALS */}
-      <section className="py-24 border-b border-slate-200 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs uppercase tracking-[0.25em] text-amber-700 font-bold block mb-3">
-              Ulasan & Kepuasan Klien
-            </span>
-            <h2 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 uppercase">
-              Apa Kata Klien Kami
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white border border-slate-200 p-8 rounded-2xl shadow-sm">
-              <div className="flex text-amber-400 mb-4">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-current" />
-                ))}
-              </div>
-              <p className="text-sm text-slate-700 leading-relaxed italic">
-                "Thrive Experience sangat profesional. Koordinasi 450 orang karyawan kami berjalan tanpa cela, makanan lezat, dan panggung gala dinner-nya setara konser musik besar."
-              </p>
-              <div className="mt-6 pt-4 border-t border-slate-100">
-                <div className="font-display font-bold text-slate-900 text-sm">Bambang S.</div>
-                <div className="text-xs text-slate-500">Human Capital Director — Manufaktur Otomotif</div>
-              </div>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-8 rounded-2xl shadow-sm">
-              <div className="flex text-amber-400 mb-4">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-current" />
-                ))}
-              </div>
-              <p className="text-sm text-slate-700 leading-relaxed italic">
-                "Games team building-nya berbobot dan bukan cuma sekadar lelucon fisik. Debrief fasilitatornya sangat tajam mengupas masalah komunikasi antar cabang."
-              </p>
-              <div className="mt-6 pt-4 border-t border-slate-100">
-                <div className="font-display font-bold text-slate-900 text-sm">Dina Rahmawati</div>
-                <div className="text-xs text-slate-500">People Development Head — Perbankan Nasional</div>
-              </div>
-            </div>
-
-            <div className="bg-white border border-slate-200 p-8 rounded-2xl shadow-sm">
-              <div className="flex text-amber-400 mb-4">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-current" />
-                ))}
-              </div>
-              <p className="text-sm text-slate-700 leading-relaxed italic">
-                "Rafting di Citarik dan offroad 4x4-nya luar biasa seru! Tim safety standby ketat, fotografernya jago ambil momen aksi berkecepatan tinggi."
-              </p>
-              <div className="mt-6 pt-4 border-t border-slate-100">
-                <div className="font-display font-bold text-slate-900 text-sm">Fajar Nugraha</div>
-                <div className="text-xs text-slate-500">Lead Architect — Tech Unicorn Indonesia</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. BOTTOM CALL TO ACTION BANNER */}
-      <section className="py-20 bg-amber-400 text-slate-950">
+      {/* 7. CLOSING CONVERSION BANNER */}
+      <section className="py-20 bg-[#F5B700] text-[#111315]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="font-display font-bold text-4xl sm:text-6xl uppercase tracking-tight">
-            Siap Memulai Acara Anda?
+          <h2 className="font-display font-bold text-3xl sm:text-5xl tracking-[-0.02em] [text-wrap:balance] max-w-2xl mx-auto">
+            Siap Merancang Acara Berikutnya Bersama Kami?
           </h2>
-          <p className="mt-4 text-slate-900 text-lg max-w-xl mx-auto font-medium">
-            Konsultasikan ide, sasaran acara, dan estimasi peserta Anda bersama kami. Tim Thrive siap memberikan rekomendasi konsep dan proposal resmi.
+          <p className="mt-4 text-[#111315]/85 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+            Bagikan rencana tanggal, lokasi pilihan, dan jumlah peserta Anda. Tim Thrive siap menyusun konsep dan estimasi penawaran resmi dalam 24 jam kerja.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <button
+              type="button"
               onClick={() => onNavigate('contact')}
-              className="bg-slate-950 hover:bg-slate-900 text-white font-display font-bold text-sm uppercase tracking-wider px-8 py-4 rounded-full transition-all shadow-md hover:scale-105 flex items-center gap-2"
+              className="bg-[#111315] hover:bg-[#23272C] text-white font-display font-semibold text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
-              Mulai Konsultasi Acara <ArrowUpRight className="w-5 h-5" />
+              <span>Minta Proposal Acara</span>
+              <ArrowUpRight className="w-4 h-4" />
             </button>
             <a
               href="https://wa.me/6281380908800?text=Halo%20Thrive%20Experience,%20saya%20ingin%20berdiskusi%20mengenai%20acara."
               target="_blank"
               rel="noopener noreferrer"
-              className="border-2 border-slate-950 bg-transparent hover:bg-slate-950 text-slate-950 hover:text-white font-display font-bold text-sm uppercase tracking-wider px-8 py-4 rounded-full transition-colors flex items-center gap-2"
+              className="border border-[#111315]/40 bg-transparent hover:bg-[#111315] text-[#111315] hover:text-white font-medium text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2"
             >
-              Hubungi WhatsApp
+              <span>Hubungi WhatsApp · 0813-8090-8800</span>
             </a>
           </div>
         </div>

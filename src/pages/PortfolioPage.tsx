@@ -6,12 +6,12 @@ import {
   MapPin,
   Users,
   Calendar,
-  Sparkles,
   Play,
   X,
-  Building2
+  Building2,
 } from 'lucide-react';
 import { PORTFOLIO_PROJECTS, CLIENT_LOGOS } from '../data/thriveData';
+import { Reveal } from '../components/Reveal';
 
 interface PortfolioPageProps {
   onNavigate: (page: PageType) => void;
@@ -30,173 +30,178 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({ onNavigate }) => {
   }, [activeVideoProject]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pt-28 pb-24">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#111315] pt-24 sm:pt-28 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center justify-between pb-6 border-b border-slate-200 text-xs font-mono text-slate-500">
+        <div className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]">
           <div className="flex items-center gap-2">
-            <button onClick={() => onNavigate('home')} className="hover:text-amber-600 transition-colors">
+            <button
+              type="button"
+              onClick={() => onNavigate('home')}
+              className="hover:text-[#945600] transition-colors cursor-pointer"
+            >
               Beranda
             </button>
-            <span>/</span>
-            <span className="text-amber-700 font-bold">Portofolio & Klien</span>
+            <span aria-hidden="true">/</span>
+            <span className="text-[#945600] font-semibold">Portofolio & Klien</span>
           </div>
 
           <button
+            type="button"
             onClick={() => onNavigate('home')}
-            className="inline-flex items-center gap-2 text-slate-600 hover:text-amber-600 transition-colors font-semibold"
+            className="inline-flex items-center gap-1.5 text-[#3F444D] hover:text-[#111315] transition-colors font-sans font-medium cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali</span>
           </button>
         </div>
 
         {/* Hero */}
-        <div className="py-16 border-b border-slate-200 max-w-4xl">
-          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-amber-700 font-bold mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
-            Portofolio Proyek & Mitra Resmi
-          </div>
-          <h1 className="font-display font-bold text-4xl sm:text-6xl text-slate-900 uppercase tracking-tight">
-            Studi Kasus & Portofolio Klien
+        <div className="py-12 border-b border-[#E5E3DC] max-w-3xl">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#945600] mb-3">
+            Portofolio Proyek & Mitra Kegiatan
+          </p>
+          <h1 className="font-display font-bold text-4xl sm:text-5xl text-[#111315] tracking-[-0.02em] leading-[1.06] [text-wrap:balance]">
+            Studi Kasus & Klien Thrive Experience
           </h1>
-          <p className="mt-4 text-slate-600 text-base sm:text-lg leading-relaxed">
-            Keberhasilan sebuah acara diukur dari dampak nyata yang dirasakan oleh peserta dan kelancaran koordinasi di lapangan. Berikut adalah rekam jejak proyek bersama klien dan mitra Thrive Experience.
+          <p className="mt-4 text-[#3F444D] text-base sm:text-lg leading-[1.65]">
+            Keberhasilan acara diukur dari pengalaman peserta serta kelancaran koordinasi di lapangan. Berikut adalah dokumentasi resmi proyek bersama klien dan mitra kami.
           </p>
         </div>
 
-        {/* Verified Clients Strip */}
-        <div className="py-10 border-b border-slate-200">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-amber-700 font-bold mb-5">
+        {/* Verified Clients */}
+        <div className="py-10 border-b border-[#E5E3DC]">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#945600] mb-5">
             <Building2 className="w-4 h-4" />
-            <span>Daftar Klien & Mitra Kegiatan</span>
+            <span>Klien & Mitra Kegiatan</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {CLIENT_LOGOS.map((client, i) => (
               <div
-                key={i}
-                className="bg-white border border-slate-200 rounded-xl px-5 py-4 flex items-center justify-between shadow-xs"
+                key={client}
+                className="bg-white border border-[#E5E3DC] rounded-xl px-5 py-4 flex items-center justify-between"
               >
-                <span className="font-display font-bold text-base text-slate-900">{client}</span>
-                <span className="font-mono text-xs text-slate-400 tabular-nums">0{i + 1}</span>
+                <span className="font-display font-bold text-base text-[#111315]">{client}</span>
+                <span className="font-mono text-xs text-[#5C626D]">0{i + 1}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Project Case Studies */}
-        <div className="py-14 space-y-10">
+        <div className="py-12 space-y-10">
           {PORTFOLIO_PROJECTS.map((proj, idx) => (
-            <div
-              key={proj.id}
-              className="bg-white border border-slate-200 hover:border-amber-400 rounded-2xl p-6 sm:p-8 lg:p-10 transition-all duration-300 shadow-sm hover:shadow-md"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b border-slate-100 pb-8 mb-6">
-                {/* Project Visual Thumbnail */}
-                {proj.imageUrl && (
-                  <div className="lg:col-span-5">
-                    <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-900 border border-slate-200 group">
-                      <img
-                        src={proj.imageUrl}
-                        alt={proj.title}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        loading="lazy"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
-                      {proj.videoEmbedUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setActiveVideoProject(proj)}
-                          className="absolute bottom-3 left-3 inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-bold text-xs uppercase tracking-wider px-4 py-2 rounded-full shadow-md transition-colors cursor-pointer"
-                        >
-                          <Play className="w-3.5 h-3.5 fill-current" />
-                          <span>Putar Video Kegiatan</span>
-                        </button>
-                      )}
+            <Reveal key={proj.id} delay={idx * 60}>
+              <article className="bg-white border border-[#E5E3DC] rounded-2xl p-6 sm:p-8 lg:p-10">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b border-[#E5E3DC] pb-8 mb-6">
+                  {proj.imageUrl && (
+                    <div className="lg:col-span-5">
+                      <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-[#111315] border border-[#E5E3DC] group">
+                        <img
+                          src={proj.imageUrl}
+                          alt={proj.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/75 via-transparent to-transparent" />
+                        {proj.videoEmbedUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setActiveVideoProject(proj)}
+                            className="absolute bottom-3 left-3 inline-flex items-center gap-2 bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-xs px-4 py-2 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                            <span>Putar Video Kegiatan</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                <div className={proj.imageUrl ? 'lg:col-span-7' : 'lg:col-span-12'}>
-                  <span className="text-xs font-mono uppercase text-amber-700 font-bold tracking-wider">
-                    PROYEK 0{idx + 1} · {proj.category}
-                  </span>
-                  <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-1.5">
-                    {proj.title}
-                  </h2>
-                  <p className="text-base font-bold text-slate-700 mt-1">{proj.client}</p>
-
-                  <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-600 mt-5 pt-4 border-t border-slate-100">
-                    <div className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                      <span>{proj.location}</span>
-                    </div>
-                    <span className="text-slate-300" aria-hidden="true">·</span>
-                    <div className="flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                      <span className="tabular-nums">{proj.participants} Peserta</span>
-                    </div>
-                    <span className="text-slate-300" aria-hidden="true">·</span>
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                      <span className="tabular-nums">{proj.year}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-2">
-                <div className="bg-slate-50 p-6 rounded-xl border border-slate-100">
-                  <span className="text-xs uppercase font-mono text-amber-700 font-bold block mb-2">
-                    Kebutuhan Klien:
-                  </span>
-                  <p className="text-sm text-slate-700 leading-relaxed">{proj.challenge}</p>
-                </div>
-
-                <div className="bg-slate-50 p-6 rounded-xl border border-slate-100">
-                  <span className="text-xs uppercase font-mono text-amber-700 font-bold block mb-2">
-                    Eksekusi Thrive:
-                  </span>
-                  <p className="text-sm text-slate-700 leading-relaxed">{proj.solution}</p>
-                </div>
-
-                <div className="bg-amber-50/70 p-6 rounded-xl border border-amber-200/60">
-                  <span className="text-xs uppercase font-mono text-amber-800 font-bold block mb-2">
-                    Hasil & Dokumentasi:
-                  </span>
-                  <p className="text-sm text-amber-950 font-medium leading-relaxed">{proj.outcome}</p>
-                </div>
-              </div>
-
-              <div className="mt-6 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                  <span className="font-mono text-slate-400 mr-1">Deliverables:</span>
-                  {proj.deliverables.map((item, i) => (
-                    <span key={i} className="inline-flex items-center gap-2 font-medium text-slate-700">
-                      {i > 0 && <span className="text-slate-300" aria-hidden="true">·</span>}
-                      <span>{item}</span>
+                  <div className={proj.imageUrl ? 'lg:col-span-7' : 'lg:col-span-12'}>
+                    <span className="text-xs font-mono font-semibold text-[#945600]">
+                      Proyek 0{idx + 1} · {proj.category}
                     </span>
-                  ))}
+                    <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#111315] mt-1.5 leading-snug">
+                      {proj.title}
+                    </h2>
+                    <p className="text-base font-semibold text-[#3F444D] mt-1">{proj.client}</p>
+
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[#5C626D] mt-5 pt-4 border-t border-[#E5E3DC]">
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#945600] shrink-0" />
+                        <span>{proj.location}</span>
+                      </div>
+                      <span aria-hidden="true" className="text-[#CFC9BC]">·</span>
+                      <div className="flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-[#945600] shrink-0" />
+                        <span>{proj.participants} Peserta</span>
+                      </div>
+                      <span aria-hidden="true" className="text-[#CFC9BC]">·</span>
+                      <div className="flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-[#945600] shrink-0" />
+                        <span>{proj.year}</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('gallery')}
-                    className="inline-flex items-center gap-1.5 text-xs uppercase font-display font-bold text-slate-700 hover:text-amber-700 hover:underline cursor-pointer"
-                  >
-                    Lihat Galeri Foto & Video
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('contact')}
-                    className="inline-flex items-center gap-1.5 text-xs uppercase font-display font-bold text-amber-700 hover:text-amber-800 hover:underline cursor-pointer"
-                  >
-                    Konsultasikan Acara Serupa <ArrowUpRight className="w-4 h-4" />
-                  </button>
+                {/* Challenge · Execution · Outcome (Hairline Architectural Grid) */}
+                <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E5E3DC]">
+                  <div className="py-4 md:pr-6">
+                    <span className="text-xs font-mono font-semibold text-[#945600] block mb-2">
+                      Kebutuhan Klien
+                    </span>
+                    <p className="text-sm text-[#3F444D] leading-[1.6]">{proj.challenge}</p>
+                  </div>
+
+                  <div className="py-4 md:px-6">
+                    <span className="text-xs font-mono font-semibold text-[#945600] block mb-2">
+                      Eksekusi Thrive
+                    </span>
+                    <p className="text-sm text-[#3F444D] leading-[1.6]">{proj.solution}</p>
+                  </div>
+
+                  <div className="py-4 md:pl-6 bg-[#FEF7E0]/40 md:bg-transparent">
+                    <span className="text-xs font-mono font-semibold text-[#945600] block mb-2">
+                      Hasil & Dokumentasi
+                    </span>
+                    <p className="text-sm text-[#111315] font-medium leading-[1.6]">{proj.outcome}</p>
+                  </div>
                 </div>
-              </div>
-            </div>
+
+                <div className="mt-6 pt-5 border-t border-[#E5E3DC] flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#5C626D]">
+                    <span className="font-mono text-[#5C626D] mr-1">Cakupan:</span>
+                    {proj.deliverables.map((item, i) => (
+                      <span key={i} className="inline-flex items-center gap-2 font-medium text-[#111315]">
+                        {i > 0 && <span aria-hidden="true" className="text-[#CFC9BC]">·</span>}
+                        <span>{item}</span>
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-5">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('gallery')}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3F444D] hover:text-[#945600] hover:underline cursor-pointer"
+                    >
+                      Lihat Galeri Foto & Video
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('contact')}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#945600] hover:text-[#111315] hover:underline cursor-pointer"
+                    >
+                      <span>Konsultasikan Acara Serupa</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </Reveal>
           ))}
         </div>
       </div>
@@ -204,19 +209,19 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({ onNavigate }) => {
       {/* Video Player Modal */}
       {activeVideoProject && activeVideoProject.videoEmbedUrl && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-[#111315]/90 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={activeVideoProject.title}
           onClick={() => setActiveVideoProject(null)}
         >
           <div
-            className="relative w-full max-w-4xl bg-slate-900 border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+            className="relative w-full max-w-4xl bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white">
               <div className="min-w-0">
-                <div className="text-[11px] text-amber-300 font-medium truncate">
+                <div className="text-[11px] text-[#F5B700] font-mono truncate">
                   {activeVideoProject.client} · {activeVideoProject.location}
                 </div>
                 <h3 className="font-display font-bold text-sm sm:text-base text-white truncate">
