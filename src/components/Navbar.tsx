@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   ChevronDown,
   Menu,
@@ -13,6 +13,8 @@ import {
 import { PageType } from '../types';
 import { SERVICE_SUBMENUS } from '../data/thriveData';
 import { ThriveLogo } from './ThriveLogo';
+import { buildPageHref } from '../utils/routing';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface NavbarProps {
   currentPage: PageType;
@@ -24,6 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<'services' | null>(null);
   const dropdownTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mobileDrawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -37,12 +40,21 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setActiveDropdown(null);
-        setMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  const handleCloseMobile = useCallback(() => {
+    setMobileMenuOpen(false);
+  }, []);
+
+  useAccessibleModal({
+    isOpen: mobileMenuOpen,
+    onClose: handleCloseMobile,
+    containerRef: mobileDrawerRef,
+  });
 
   const handleMouseEnter = (menu: 'services') => {
     if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
@@ -55,7 +67,11 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
     }, 180);
   };
 
-  const handleSubmenuClick = (page: PageType) => {
+  const handleRouteClick = (e: React.MouseEvent<HTMLAnchorElement>, page: PageType) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
     setActiveDropdown(null);
     setMobileMenuOpen(false);
     onNavigate(page);
@@ -98,33 +114,41 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
             className="flex items-center justify-between gap-4 lg:gap-6 h-16 sm:h-[72px]"
           >
             {/* Zone 1: Clean Brand Lockup */}
-            <button
-              type="button"
-              onClick={() => handleSubmenuClick('home')}
-              className="flex items-center group text-left cursor-pointer shrink-0"
-              aria-label="Kembali ke Beranda Thrive Experience"
+            <a
+              href={buildPageHref('home')}
+              onClick={(e) => handleRouteClick(e, 'home')}
+              className="flex items-center group text-left cursor-pointer shrink-0 rounded-lg"
+              aria-label="Beranda THRIVE EXPERIENCE"
             >
               <ThriveLogo variant="horizontal" showTagline={false} size="md" />
-            </button>
+            </a>
 
-            {/* Zone 2: Concise Single-Line Navigation Links */}
+            {/* Zone 2: Concise Single-Line Crawlable Navigation Links */}
             <div className="hidden lg:flex items-center gap-6 xl:gap-7">
-              <button
-                type="button"
-                onClick={() => handleSubmenuClick('home')}
+              <a
+                href={buildPageHref('home')}
+                onClick={(e) => handleRouteClick(e, 'home')}
+                aria-current={currentPage === 'home' ? 'page' : undefined}
                 className={navLinkClass(currentPage === 'home')}
               >
                 Beranda
-              </button>
+              </a>
 
               <div
                 className="relative"
                 onMouseEnter={() => handleMouseEnter('services')}
                 onMouseLeave={handleMouseLeave}
+                onFocus={() => handleMouseEnter('services')}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                    setActiveDropdown(null);
+                  }
+                }}
               >
-                <button
-                  type="button"
-                  onClick={() => handleSubmenuClick('services')}
+                <a
+                  href={buildPageHref('services')}
+                  onClick={(e) => handleRouteClick(e, 'services')}
+                  aria-current={currentPage.startsWith('service') ? 'page' : undefined}
                   aria-expanded={activeDropdown === 'services'}
                   className={`flex items-center gap-1 ${navLinkClass(currentPage.startsWith('service'))}`}
                 >
@@ -134,7 +158,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
                       activeDropdown === 'services' ? 'rotate-180 text-[#945600]' : 'text-[#5C626D]'
                     }`}
                   />
-                </button>
+                </a>
 
                 {activeDropdown === 'services' && (
                   <div className="absolute top-full left-0 w-[416px] bg-white border border-[#E5E3DC] rounded-2xl p-3 shadow-[0_18px_40px_-18px_rgba(17,19,21,0.18)] mt-2">
@@ -145,10 +169,11 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
 
                     <div className="space-y-1">
                       {SERVICE_SUBMENUS.map((item, idx) => (
-                        <button
+                        <a
                           key={item.id}
-                          type="button"
-                          onClick={() => handleSubmenuClick(item.id)}
+                          href={buildPageHref(item.id)}
+                          onClick={(e) => handleRouteClick(e, item.id)}
+                          aria-current={currentPage === item.id ? 'page' : undefined}
                           className={`w-full text-left p-2 rounded-xl flex items-center gap-3 transition-colors group cursor-pointer ${
                             currentPage === item.id
                               ? 'bg-[#FEF7E0] text-[#111315]'
@@ -184,46 +209,49 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
                               {item.tagline}
                             </p>
                           </div>
-                        </button>
+                        </a>
                       ))}
                     </div>
 
                     <div className="mt-2 pt-2.5 border-t border-[#E5E3DC] px-2 flex justify-between items-center">
-                      <button
-                        type="button"
-                        onClick={() => handleSubmenuClick('services')}
+                      <a
+                        href={buildPageHref('services')}
+                        onClick={(e) => handleRouteClick(e, 'services')}
                         className="text-xs text-[#945600] font-semibold hover:underline inline-flex items-center gap-1 cursor-pointer"
                       >
                         Lihat semua layanan <ArrowUpRight className="w-3.5 h-3.5" />
-                      </button>
+                      </a>
                     </div>
                   </div>
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleSubmenuClick('about')}
+              <a
+                href={buildPageHref('about')}
+                onClick={(e) => handleRouteClick(e, 'about')}
+                aria-current={currentPage === 'about' ? 'page' : undefined}
                 className={navLinkClass(currentPage === 'about')}
               >
                 Tentang Kami
-              </button>
+              </a>
 
-              <button
-                type="button"
-                onClick={() => handleSubmenuClick('portfolio')}
+              <a
+                href={buildPageHref('portfolio')}
+                onClick={(e) => handleRouteClick(e, 'portfolio')}
+                aria-current={currentPage === 'portfolio' ? 'page' : undefined}
                 className={navLinkClass(currentPage === 'portfolio')}
               >
                 Portofolio
-              </button>
+              </a>
 
-              <button
-                type="button"
-                onClick={() => handleSubmenuClick('gallery')}
+              <a
+                href={buildPageHref('gallery')}
+                onClick={(e) => handleRouteClick(e, 'gallery')}
+                aria-current={currentPage === 'gallery' ? 'page' : undefined}
                 className={navLinkClass(currentPage === 'gallery')}
               >
                 Galeri
-              </button>
+              </a>
             </div>
 
             {/* Zone 3: WhatsApp Direct Contacts & Primary Action */}
@@ -249,31 +277,32 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
                 </a>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleSubmenuClick('contact')}
+              <a
+                href={buildPageHref('contact')}
+                onClick={(e) => handleRouteClick(e, 'contact')}
                 className="bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-[13px] px-4 py-2.5 rounded-lg transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>Minta Proposal</span>
                 <ArrowUpRight className="w-4 h-4" />
-              </button>
+              </a>
             </div>
 
             {/* Mobile Controls */}
             <div className="flex lg:hidden items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleSubmenuClick('contact')}
-                className="bg-[#F5B700] text-[#111315] font-display font-semibold text-xs px-3.5 py-2 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+              <a
+                href={buildPageHref('contact')}
+                onClick={(e) => handleRouteClick(e, 'contact')}
+                className="bg-[#F5B700] text-[#111315] font-display font-semibold text-xs px-3.5 py-2.5 rounded-lg whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] inline-flex items-center"
               >
                 Minta Proposal
-              </button>
+              </a>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="w-11 h-11 flex items-center justify-center text-[#111315] rounded-lg hover:bg-[#F3F1EC] transition-colors cursor-pointer"
                 aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
                 aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-nav-drawer"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -285,23 +314,44 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div
+          id="mobile-nav-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu navigasi seluler"
           className="fixed inset-0 z-40 bg-[#111315]/40 backdrop-blur-xs lg:hidden pt-16 sm:pt-[72px]"
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="bg-[#FAF9F6] border-b border-[#E5E3DC] max-h-[calc(100vh-4.5rem)] overflow-y-auto p-5 space-y-5 shadow-xl"
+            ref={mobileDrawerRef}
+            tabIndex={-1}
+            className="bg-[#FAF9F6] border-b border-[#E5E3DC] max-h-[calc(100dvh-4.5rem)] overflow-y-auto p-5 space-y-5 shadow-xl focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="space-y-1">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E5E3DC]">
+              <span className="text-xs font-mono uppercase tracking-[0.14em] text-[#5C626D]">
+                Menu Navigasi
+              </span>
               <button
                 type="button"
-                onClick={() => handleSubmenuClick('home')}
-                className={`w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium min-h-[44px] ${
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Tutup menu navigasi"
+                className="w-10 h-10 rounded-lg border border-[#E5E3DC] bg-white text-[#111315] inline-flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-1">
+              <a
+                href={buildPageHref('home')}
+                onClick={(e) => handleRouteClick(e, 'home')}
+                aria-current={currentPage === 'home' ? 'page' : undefined}
+                className={`block w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium min-h-[44px] flex items-center ${
                   currentPage === 'home' ? 'bg-[#FEF7E0] text-[#945600] font-semibold' : 'text-[#111315]'
                 }`}
               >
                 Beranda
-              </button>
+              </a>
 
               <div className="border-t border-[#E5E3DC] pt-3 mt-2">
                 <div className="text-xs font-medium text-[#5C626D] px-3 pb-1.5">
@@ -309,10 +359,11 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
                 </div>
                 <div className="space-y-1">
                   {SERVICE_SUBMENUS.map((item) => (
-                    <button
+                    <a
                       key={item.id}
-                      type="button"
-                      onClick={() => handleSubmenuClick(item.id)}
+                      href={buildPageHref(item.id)}
+                      onClick={(e) => handleRouteClick(e, item.id)}
+                      aria-current={currentPage === item.id ? 'page' : undefined}
                       className="w-full text-left p-2.5 rounded-lg flex items-center gap-3 hover:bg-[#F3F1EC] transition-colors min-h-[44px]"
                     >
                       <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-[#E5E3DC]">
@@ -329,55 +380,59 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
                         <div className="text-xs font-semibold text-[#111315] truncate">{item.title}</div>
                         <div className="text-[11px] text-[#5C626D] truncate">{item.category}</div>
                       </div>
-                    </button>
+                    </a>
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => handleSubmenuClick('services')}
-                    className="w-full text-left py-2.5 px-3 text-xs text-[#945600] font-semibold hover:underline min-h-[44px]"
+                  <a
+                    href={buildPageHref('services')}
+                    onClick={(e) => handleRouteClick(e, 'services')}
+                    className="w-full text-left py-2.5 px-3 text-xs text-[#945600] font-semibold hover:underline min-h-[44px] flex items-center"
                   >
                     Buka Ringkasan Semua Layanan →
-                  </button>
+                  </a>
                 </div>
               </div>
 
               <div className="border-t border-[#E5E3DC] pt-2 space-y-1">
-                <button
-                  type="button"
-                  onClick={() => handleSubmenuClick('about')}
-                  className={`w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium min-h-[44px] ${
+                <a
+                  href={buildPageHref('about')}
+                  onClick={(e) => handleRouteClick(e, 'about')}
+                  aria-current={currentPage === 'about' ? 'page' : undefined}
+                  className={`w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium min-h-[44px] flex items-center ${
                     currentPage === 'about' ? 'bg-[#FEF7E0] text-[#945600] font-semibold' : 'text-[#111315]'
                   }`}
                 >
                   Tentang Kami
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSubmenuClick('portfolio')}
-                  className={`w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium min-h-[44px] ${
+                </a>
+                <a
+                  href={buildPageHref('portfolio')}
+                  onClick={(e) => handleRouteClick(e, 'portfolio')}
+                  aria-current={currentPage === 'portfolio' ? 'page' : undefined}
+                  className={`w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium min-h-[44px] flex items-center ${
                     currentPage === 'portfolio' ? 'bg-[#FEF7E0] text-[#945600] font-semibold' : 'text-[#111315]'
                   }`}
                 >
                   Portofolio & Klien
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSubmenuClick('gallery')}
-                  className={`w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium min-h-[44px] ${
+                </a>
+                <a
+                  href={buildPageHref('gallery')}
+                  onClick={(e) => handleRouteClick(e, 'gallery')}
+                  aria-current={currentPage === 'gallery' ? 'page' : undefined}
+                  className={`w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium min-h-[44px] flex items-center ${
                     currentPage === 'gallery' ? 'bg-[#FEF7E0] text-[#945600] font-semibold' : 'text-[#111315]'
                   }`}
                 >
                   Galeri Foto & Video
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSubmenuClick('contact')}
-                  className={`w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium min-h-[44px] ${
+                </a>
+                <a
+                  href={buildPageHref('contact')}
+                  onClick={(e) => handleRouteClick(e, 'contact')}
+                  aria-current={currentPage === 'contact' ? 'page' : undefined}
+                  className={`w-full text-left py-2.5 px-3 rounded-lg text-sm font-medium min-h-[44px] flex items-center ${
                     currentPage === 'contact' ? 'bg-[#FEF7E0] text-[#945600] font-semibold' : 'text-[#111315]'
                   }`}
                 >
                   Kontak & Permintaan Proposal
-                </button>
+                </a>
               </div>
             </div>
 

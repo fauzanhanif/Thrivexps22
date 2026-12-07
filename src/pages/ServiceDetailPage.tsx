@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { PageType } from '../types';
 import {
   ArrowLeft,
@@ -14,6 +14,8 @@ import {
   X,
 } from 'lucide-react';
 import { SERVICE_DETAILS, SERVICE_SUBMENUS } from '../data/thriveData';
+import { buildPageHref } from '../utils/routing';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface ServiceDetailPageProps {
   pageId: string;
@@ -24,6 +26,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
   const service = SERVICE_DETAILS[pageId] || SERVICE_DETAILS['service-gathering'];
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [selectedMediaIdx, setSelectedMediaIdx] = useState<number | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setSelectedMediaIdx(null);
@@ -46,16 +49,13 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
     setSelectedMediaIdx((selectedMediaIdx + 1) % service.galleryImages.length);
   }, [selectedMediaIdx, service.galleryImages.length]);
 
-  useEffect(() => {
-    if (selectedMediaIdx === null) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleCloseMedia();
-      else if (e.key === 'ArrowLeft') handlePrevMedia();
-      else if (e.key === 'ArrowRight') handleNextMedia();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedMediaIdx, handleCloseMedia, handlePrevMedia, handleNextMedia]);
+  useAccessibleModal({
+    isOpen: selectedMediaIdx !== null,
+    onClose: handleCloseMedia,
+    containerRef: modalRef,
+    onPrev: service.galleryImages.length > 1 ? handlePrevMedia : undefined,
+    onNext: service.galleryImages.length > 1 ? handleNextMedia : undefined,
+  });
 
   const activeMedia =
     selectedMediaIdx !== null ? service.galleryImages[selectedMediaIdx] ?? null : null;
@@ -64,36 +64,51 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
     <div className="min-h-screen bg-[#FAF9F6] text-[#111315] pt-24 sm:pt-28 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]"
+        >
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
+            <a
+              href={buildPageHref('home')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('home');
+              }}
               className="hover:text-[#945600] transition-colors cursor-pointer"
             >
               Beranda
-            </button>
+            </a>
             <span aria-hidden="true">/</span>
-            <button
-              type="button"
-              onClick={() => onNavigate('services')}
+            <a
+              href={buildPageHref('services')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('services');
+              }}
               className="hover:text-[#945600] transition-colors cursor-pointer"
             >
               Layanan
-            </button>
+            </a>
             <span aria-hidden="true">/</span>
             <span className="text-[#945600] font-semibold">{service.category}</span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('services')}
+          <a
+            href={buildPageHref('services')}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onNavigate('services');
+            }}
             className="inline-flex items-center gap-1.5 text-[#3F444D] hover:text-[#111315] transition-colors font-sans font-medium cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Semua Layanan</span>
-          </button>
-        </div>
+          </a>
+        </nav>
 
         {/* Hero Split */}
         <div className="py-12 border-b border-[#E5E3DC]">
@@ -120,14 +135,18 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('contact')}
+                <a
+                  href={buildPageHref('contact')}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate('contact');
+                  }}
                   className="bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-sm px-6 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
                 >
                   <span>Minta Proposal Acara</span>
                   <ArrowUpRight className="w-4 h-4" />
-                </button>
+                </a>
                 <a
                   href={`https://wa.me/6281380908800?text=Halo%20Thrive%20Experience,%20saya%20tertarik%20dengan%20layanan%20${encodeURIComponent(service.title)}`}
                   target="_blank"
@@ -353,9 +372,9 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
               <span className="text-xs font-mono uppercase tracking-[0.14em] text-[#945600] font-semibold block mb-1.5">
                 Fasilitas & Inklusi
               </span>
-              <h3 className="font-display font-bold text-xl text-[#111315] mb-5">
+              <h2 className="font-display font-bold text-xl text-[#111315] mb-5">
                 Cakupan Layanan Paket
-              </h3>
+              </h2>
 
               <ul className="space-y-2.5 text-xs text-[#3F444D] border-b border-[#E5E3DC] pb-5 mb-5">
                 {service.inclusions.map((inc, i) => (
@@ -383,14 +402,18 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('contact')}
+              <a
+                href={buildPageHref('contact')}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onNavigate('contact');
+                }}
                 className="w-full bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-sm py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 mb-3 cursor-pointer"
               >
                 <span>Minta Proposal Acara Ini</span>
                 <ArrowUpRight className="w-4 h-4" />
-              </button>
+              </a>
 
               <a
                 href={`https://wa.me/6281380908800?text=Halo%20Thrive%20Experience,%20saya%20ingin%20konsultasi%20layanan%20${encodeURIComponent(service.title)}`}
@@ -415,7 +438,9 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
           onClick={handleCloseMedia}
         >
           <div
-            className="relative w-full max-w-5xl bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+            ref={modalRef}
+            tabIndex={-1}
+            className="relative w-full max-w-5xl bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white">

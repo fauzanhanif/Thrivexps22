@@ -51,7 +51,7 @@ export const SERVICE_SUBMENUS: SubmenuItem[] = [
   {
     id: 'service-gathering',
     title: 'Corporate & Family Gathering',
-    tagline: 'Employee & family appreciation events that foster belonging and long-term synergy',
+    tagline: 'Acara kebersamaan karyawan dan keluarga yang dirancang hangat untuk memperkuat ikatan jangka panjang',
     category: 'Gathering',
     badge: 'Popular',
     iconName: 'Users',
@@ -60,7 +60,7 @@ export const SERVICE_SUBMENUS: SubmenuItem[] = [
   {
     id: 'service-teambuilding',
     title: 'Team Building & Outbound',
-    tagline: 'Psychological safety, experiential games, leadership and cross-department collaboration',
+    tagline: 'Simulasi kolaborasi berbasis experiential learning untuk memperkuat kepercayaan dan kepemimpinan tim',
     category: 'Synergy',
     badge: 'High Impact',
     iconName: 'ShieldCheck',
@@ -69,7 +69,7 @@ export const SERVICE_SUBMENUS: SubmenuItem[] = [
   {
     id: 'service-adventure',
     title: 'Adventure & Outdoor Expeditions',
-    tagline: 'White water rafting, 4x4 offroad safari, island hopping, watersports, and wilderness camps',
+    tagline: 'Arung jeram, safari offroad 4x4, wisata bahari antar-pulau, dan aktivitas luar ruang berstandar rescue',
     category: 'Adventure',
     badge: 'Thrilling',
     iconName: 'Compass',
@@ -78,7 +78,7 @@ export const SERVICE_SUBMENUS: SubmenuItem[] = [
   {
     id: 'service-production',
     title: 'Event Management & Production',
-    tagline: 'End-to-end turnkey event handling: koordinasi lapangan, stage, audio visual, master of ceremony, and media crew',
+    tagline: 'Penanganan acara menyeluruh dari koordinasi lapangan, panggung, tata suara, MC, hingga tim dokumentasi',
     category: 'Production',
     badge: 'Full Service',
     iconName: 'Layers',

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { PageType } from './types';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -10,10 +10,10 @@ import { AboutPage } from './pages/AboutPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { ContactPage } from './pages/ContactPage';
+import { applyRouteSeo } from './utils/seo';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>(() => {
-    // Read URL search params or hash on initial load
     if (typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
       const pageParam = urlParams.get('page') as PageType;
@@ -24,6 +24,8 @@ export default function App() {
     }
     return 'home';
   });
+
+  const mainRef = useRef<HTMLElement>(null);
 
   function isValidPage(p: string): p is PageType {
     const validPages: PageType[] = [
@@ -36,31 +38,39 @@ export default function App() {
       'service-production',
       'portfolio',
       'gallery',
-      'contact'
+      'contact',
     ];
     return validPages.includes(p as PageType);
   }
 
-  // Handle browser back and forward navigation
   useEffect(() => {
+    applyRouteSeo(currentPage);
+  }, [currentPage]);
+
+  useEffect(() => {
+    const scrollToTop = () => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    };
+
     const handlePopState = () => {
       const urlParams = new URLSearchParams(window.location.search);
       const pageParam = urlParams.get('page') as PageType;
       if (pageParam && isValidPage(pageParam)) {
         setCurrentPage(pageParam);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollToTop();
         return;
       }
 
       const hash = window.location.hash.replace('#', '') as PageType;
       if (hash && isValidPage(hash)) {
         setCurrentPage(hash);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollToTop();
         return;
       }
 
       setCurrentPage('home');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollToTop();
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -68,10 +78,14 @@ export default function App() {
   }, []);
 
   const navigateTo = (page: PageType) => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
 
-    // Update browser history URL
+    window.requestAnimationFrame(() => {
+      mainRef.current?.focus({ preventScroll: true });
+    });
+
     try {
       const url = new URL(window.location.href);
       if (page === 'home') {
@@ -128,7 +142,13 @@ export default function App() {
 
       <Navbar currentPage={currentPage} onNavigate={navigateTo} />
 
-      <main id="main-content" key={currentPage} className="flex-1 page-enter">
+      <main
+        ref={mainRef}
+        id="main-content"
+        tabIndex={-1}
+        key={currentPage}
+        className="flex-1 page-enter focus:outline-none"
+      >
         {renderCurrentPage()}
       </main>
 

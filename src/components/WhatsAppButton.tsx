@@ -5,7 +5,7 @@ export const WhatsAppButton: React.FC = () => {
   const [hovered, setHovered] = useState(false);
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex items-center">
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-40 flex items-center">
       <div
         aria-hidden={!hovered}
         className={`hidden sm:flex items-center gap-2 mr-3 bg-white text-[#111315] border border-[#E5E3DC] text-xs px-3.5 py-2 rounded-lg shadow-[0_12px_32px_-12px_rgba(17,19,21,0.22)] transition-all duration-150 ${

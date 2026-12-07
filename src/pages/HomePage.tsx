@@ -18,6 +18,7 @@ import {
 } from '../data/thriveData';
 import { CanvasSurface } from '../components/CanvasSurface';
 import { Reveal } from '../components/Reveal';
+import { buildPageHref } from '../utils/routing';
 
 interface HomePageProps {
   onNavigate: (page: PageType) => void;
@@ -168,23 +169,31 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 style={{ '--enter-index': 3 } as React.CSSProperties}
                 className="hero-enter mt-8 flex flex-wrap items-center gap-4"
               >
-                <button
-                  type="button"
-                  onClick={() => onNavigate('contact')}
+                <a
+                  href={buildPageHref('contact')}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate('contact');
+                  }}
                   className="inline-flex items-center gap-2 bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-sm px-7 py-3.5 rounded-xl transition-colors duration-150 cursor-pointer"
                 >
                   <span>Minta Proposal Acara</span>
                   <ArrowUpRight className="w-4 h-4" />
-                </button>
+                </a>
 
-                <button
-                  type="button"
-                  onClick={() => onNavigate('services')}
+                <a
+                  href={buildPageHref('services')}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate('services');
+                  }}
                   className="inline-flex items-center gap-2 border border-[#CFC9BC] hover:border-[#111315] bg-white hover:bg-[#F3F1EC] text-[#111315] font-medium text-sm px-6 py-3.5 rounded-xl transition-colors duration-150 cursor-pointer"
                 >
                   <span>Jelajahi Layanan</span>
                   <ArrowUpRight className="w-4 h-4 text-[#5C626D]" />
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -350,22 +359,30 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 Pilih Kategori Pengalaman Anda
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('services')}
+            <a
+              href={buildPageHref('services')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('services');
+              }}
               className="self-start md:self-auto text-sm font-semibold text-[#945600] hover:text-[#111315] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>Lihat ringkasan semua layanan</span>
               <ArrowUpRight className="w-4 h-4" />
-            </button>
+            </a>
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
             {SERVICE_SUBMENUS.map((service, idx) => (
               <Reveal key={service.id} delay={idx * 60}>
-                <button
-                  type="button"
-                  onClick={() => onNavigate(service.id)}
+                <a
+                  href={buildPageHref(service.id)}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate(service.id);
+                  }}
                   className="w-full text-left bg-white border border-[#E5E3DC] hover:border-[#111315] rounded-2xl overflow-hidden transition-colors duration-150 group flex flex-col h-full cursor-pointer"
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#111315]">
@@ -396,11 +413,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     </p>
 
                     <div className="mt-5 pt-4 border-t border-[#E5E3DC] flex items-center justify-between text-xs font-semibold text-[#111315] group-hover:text-[#945600] transition-colors">
-                      <span>Buka rincian & dokumentasi kegiatan</span>
+                      <span>Buka rincian &amp; dokumentasi kegiatan</span>
                       <ArrowUpRight className="w-4 h-4 shrink-0" />
                     </div>
                   </div>
-                </button>
+                </a>
               </Reveal>
             ))}
           </div>
@@ -450,14 +467,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </h2>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('portfolio')}
+            <a
+              href={buildPageHref('portfolio')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('portfolio');
+              }}
               className="self-start md:self-auto text-sm font-semibold text-[#945600] hover:text-[#111315] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>Buka halaman portofolio lengkap</span>
               <ArrowUpRight className="w-4 h-4" />
-            </button>
+            </a>
           </Reveal>
 
           {/* Verified Clients Strip */}
@@ -542,14 +563,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             Bagikan rencana tanggal, lokasi pilihan, dan jumlah peserta Anda. Tim Thrive siap menyusun konsep dan estimasi penawaran resmi dalam 24 jam kerja.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
+            <a
+              href={buildPageHref('contact')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('contact');
+              }}
               className="bg-[#111315] hover:bg-[#23272C] text-white font-display font-semibold text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
               <span>Minta Proposal Acara</span>
               <ArrowUpRight className="w-4 h-4" />
-            </button>
+            </a>
             <a
               href="https://wa.me/6281380908800?text=Halo%20Thrive%20Experience,%20saya%20ingin%20berdiskusi%20mengenai%20acara."
               target="_blank"

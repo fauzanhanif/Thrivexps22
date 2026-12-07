@@ -2,21 +2,67 @@
 <html lang="id" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF9F6" />
+    <meta name="robots" content="index, follow" />
     <link rel="icon" type="image/png" href="./thrive-mark.png" />
-    <title>THRIVE EXPERIENCE — CREATE • CONNECT • GROW | Event Organizer</title>
-    <meta name="description" content="THRIVE EXPERIENCE: CREATE • CONNECT • GROW. Solusi Event Organizer, Corporate Gathering, Team Building, Outbound, dan Adventure terpercaya di Bogor, Jabodetabek, dan seluruh Indonesia." />
-    <meta property="og:title" content="THRIVE EXPERIENCE — CREATE • CONNECT • GROW | Event Organizer" />
-    <meta property="og:description" content="We don't just organize events. We create experiences. CREATE • CONNECT • GROW." />
+    <link rel="apple-touch-icon" href="./thrive-mark.png" />
+
+    <title>THRIVE EXPERIENCE | Event Organizer &amp; Team Building</title>
+    <meta
+      name="description"
+      content="Thrive Experience adalah Event Organizer di Bogor melayani corporate gathering, team building, outbound, dan adventure di seluruh Indonesia."
+    />
+
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="THRIVE EXPERIENCE" />
+    <meta property="og:title" content="THRIVE EXPERIENCE | Event Organizer &amp; Team Building" />
+    <meta
+      property="og:description"
+      content="Thrive Experience adalah Event Organizer di Bogor melayani corporate gathering, team building, outbound, dan adventure di seluruh Indonesia."
+    />
+    <meta property="og:image" content="./media/events/bs-photo-2.jpg" />
+    <meta property="og:image:alt" content="Dokumentasi kegiatan corporate outing Thrive Experience" />
+
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="twitter:title" content="THRIVE EXPERIENCE | Event Organizer &amp; Team Building" />
+    <meta
+      name="twitter:description"
+      content="Thrive Experience adalah Event Organizer di Bogor melayani corporate gathering, team building, outbound, dan adventure di seluruh Indonesia."
+    />
+    <meta name="twitter:image" content="./media/events/bs-photo-2.jpg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script id="thrive-jsonld" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "EventVenue",
+        "additionalType": "https://schema.org/ProfessionalService",
+        "name": "THRIVE EXPERIENCE",
+        "slogan": "CREATE • CONNECT • GROW",
+        "description": "Event Organizer dan pengelola pengalaman tim untuk corporate gathering, team building, outbound edukasi, dan adventure di Indonesia.",
+        "email": "Hi@thrivexps.com",
+        "telephone": "+62-813-8090-8800",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Bogor",
+          "addressRegion": "Jawa Barat",
+          "addressCountry": "ID"
+        },
+        "areaServed": ["Bogor", "Jabodetabek", "Jawa Barat", "Indonesia"],
+        "sameAs": ["https://instagram.com/thriveexperience.eo"]
+      }
+    </script>
   </head>
   <body class="bg-[#FAF9F6] text-[#111315] antialiased selection:bg-[#F5B700]/40 selection:text-[#111315]">
     <div id="root"></div>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>
-

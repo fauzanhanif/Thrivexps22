@@ -3,12 +3,21 @@ import { PageType } from '../types';
 import { ArrowUpRight, Phone, Mail, MapPin, Instagram } from 'lucide-react';
 import { SERVICE_SUBMENUS } from '../data/thriveData';
 import { ThriveLogo } from './ThriveLogo';
+import { buildPageHref } from '../utils/routing';
 
 interface FooterProps {
   onNavigate: (page: PageType) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const handleRouteClick = (e: React.MouseEvent<HTMLAnchorElement>, page: PageType) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onNavigate(page);
+  };
+
   return (
     <footer className="bg-white text-[#3F444D] border-t border-[#E5E3DC] pt-16 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -37,79 +46,79 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* 3-Column Directory */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 py-14 border-b border-[#E5E3DC]">
           {/* Column 1 */}
-          <div>
+          <nav aria-label="Navigasi layanan">
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#111315] mb-5">
               Layanan & Aktivitas
             </h3>
             <ul className="space-y-3">
               {SERVICE_SUBMENUS.map((item) => (
                 <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(item.id)}
+                  <a
+                    href={buildPageHref(item.id)}
+                    onClick={(e) => handleRouteClick(e, item.id)}
                     className="text-sm text-[#3F444D] hover:text-[#945600] transition-colors inline-flex items-center gap-1.5 text-left group cursor-pointer"
                   >
                     <span>{item.title}</span>
                     <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#945600]" />
-                  </button>
+                  </a>
                 </li>
               ))}
               <li className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('services')}
-                  className="text-xs text-[#945600] font-semibold hover:underline cursor-pointer"
+                <a
+                  href={buildPageHref('services')}
+                  onClick={(e) => handleRouteClick(e, 'services')}
+                  className="text-xs text-[#945600] font-semibold hover:underline cursor-pointer inline-block"
                 >
                   Buka Ringkasan Semua Layanan →
-                </button>
+                </a>
               </li>
             </ul>
-          </div>
+          </nav>
 
           {/* Column 2 */}
-          <div>
+          <nav aria-label="Navigasi profil dan portofolio">
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#111315] mb-5">
               Profil & Kredensial
             </h3>
             <ul className="space-y-3">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('about')}
-                  className="text-sm text-[#3F444D] hover:text-[#945600] transition-colors text-left cursor-pointer"
+                <a
+                  href={buildPageHref('about')}
+                  onClick={(e) => handleRouteClick(e, 'about')}
+                  className="text-sm text-[#3F444D] hover:text-[#945600] transition-colors text-left cursor-pointer inline-block"
                 >
                   Tentang Kami & Nilai Layanan
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('portfolio')}
-                  className="text-sm text-[#3F444D] hover:text-[#945600] transition-colors text-left cursor-pointer"
+                <a
+                  href={buildPageHref('portfolio')}
+                  onClick={(e) => handleRouteClick(e, 'portfolio')}
+                  className="text-sm text-[#3F444D] hover:text-[#945600] transition-colors text-left cursor-pointer inline-block"
                 >
                   Portofolio & Klien Kegiatan
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('gallery')}
-                  className="text-sm text-[#3F444D] hover:text-[#945600] transition-colors text-left cursor-pointer"
+                <a
+                  href={buildPageHref('gallery')}
+                  onClick={(e) => handleRouteClick(e, 'gallery')}
+                  className="text-sm text-[#3F444D] hover:text-[#945600] transition-colors text-left cursor-pointer inline-block"
                 >
                   Galeri Dokumentasi Foto & Video
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('contact')}
-                  className="text-sm text-[#3F444D] hover:text-[#945600] transition-colors text-left cursor-pointer"
+                <a
+                  href={buildPageHref('contact')}
+                  onClick={(e) => handleRouteClick(e, 'contact')}
+                  className="text-sm text-[#3F444D] hover:text-[#945600] transition-colors text-left cursor-pointer inline-block"
                 >
                   Permintaan Proposal & Konsultasi
-                </button>
+                </a>
               </li>
             </ul>
-          </div>
+          </nav>
 
           {/* Column 3 */}
           <div>
@@ -166,13 +175,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </a>
               </div>
               <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('contact')}
-                  className="w-full bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-xs py-3 px-4 rounded-lg transition-colors cursor-pointer"
+                <a
+                  href={buildPageHref('contact')}
+                  onClick={(e) => handleRouteClick(e, 'contact')}
+                  className="w-full bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-xs py-3 px-4 rounded-lg transition-colors cursor-pointer inline-flex items-center justify-center"
                 >
                   Minta Proposal Acara
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -182,20 +191,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5C626D]">
           <span>© {new Date().getFullYear()} THRIVE EXPERIENCE. Seluruh hak cipta dilindungi.</span>
           <div className="flex items-center gap-6">
-            <button
-              type="button"
-              onClick={() => onNavigate('about')}
+            <a
+              href={buildPageHref('about')}
+              onClick={(e) => handleRouteClick(e, 'about')}
               className="hover:text-[#111315] transition-colors cursor-pointer"
             >
               Tentang Thrive
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
+            </a>
+            <a
+              href={buildPageHref('contact')}
+              onClick={(e) => handleRouteClick(e, 'contact')}
               className="hover:text-[#111315] transition-colors cursor-pointer"
             >
               Konsultasi Acara
-            </button>
+            </a>
           </div>
         </div>
       </div>

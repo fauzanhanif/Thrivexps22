@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { PageType, GalleryItem } from '../types';
 import {
   ArrowLeft,
@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { GALLERY_ITEMS } from '../data/thriveData';
 import { Reveal } from '../components/Reveal';
+import { buildPageHref } from '../utils/routing';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface GalleryPageProps {
   onNavigate: (page: PageType) => void;
@@ -29,6 +31,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
   const [mediaTypeFilter, setMediaTypeFilter] = useState<'all' | 'image' | 'video'>('all');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = GALLERY_ITEMS.filter((item) => {
     const matchCategory = activeFilter === 'all' || item.category === activeFilter;
@@ -52,43 +55,51 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
     setSelectedIndex((selectedIndex + 1) % filteredItems.length);
   }, [selectedIndex, filteredItems.length]);
 
-  useEffect(() => {
-    if (selectedIndex === null) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleCloseModal();
-      else if (e.key === 'ArrowLeft') handlePrevModal();
-      else if (e.key === 'ArrowRight') handleNextModal();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedIndex, handleCloseModal, handlePrevModal, handleNextModal]);
+  useAccessibleModal({
+    isOpen: selectedIndex !== null && activeItem !== null,
+    onClose: handleCloseModal,
+    containerRef: modalRef,
+    onPrev: filteredItems.length > 1 ? handlePrevModal : undefined,
+    onNext: filteredItems.length > 1 ? handleNextModal : undefined,
+  });
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#111315] pt-24 sm:pt-28 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]"
+        >
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
+            <a
+              href={buildPageHref('home')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('home');
+              }}
               className="hover:text-[#945600] transition-colors cursor-pointer"
             >
               Beranda
-            </button>
+            </a>
             <span aria-hidden="true">/</span>
             <span className="text-[#945600] font-semibold">Galeri Dokumentasi</span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
+          <a
+            href={buildPageHref('home')}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onNavigate('home');
+            }}
             className="inline-flex items-center gap-1.5 text-[#3F444D] hover:text-[#111315] transition-colors font-sans font-medium cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Kembali</span>
-          </button>
-        </div>
+          </a>
+        </nav>
 
         {/* Hero */}
         <div className="py-12 border-b border-[#E5E3DC] max-w-3xl">
@@ -270,13 +281,17 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
               Setiap kegiatan Thrive dilengkapi fotografer, videografer, dan pilot drone untuk mendokumentasikan momen tim Anda.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('contact')}
-            className="bg-[#111315] hover:bg-[#23272C] text-white font-display font-semibold text-xs sm:text-sm px-5 py-3 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          <a
+            href={buildPageHref('contact')}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onNavigate('contact');
+            }}
+            className="bg-[#111315] hover:bg-[#23272C] text-white font-display font-semibold text-xs sm:text-sm px-5 py-3 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center justify-center"
           >
             Konsultasikan Acara Anda
-          </button>
+          </a>
         </div>
       </div>
 
@@ -290,7 +305,9 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
           onClick={handleCloseModal}
         >
           <div
-            className="relative w-full max-w-5xl bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+            ref={modalRef}
+            tabIndex={-1}
+            className="relative w-full max-w-5xl bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white">

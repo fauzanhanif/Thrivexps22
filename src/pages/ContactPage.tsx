@@ -11,14 +11,18 @@ import {
   Clock,
   ArrowUpRight,
 } from 'lucide-react';
+import { buildPageHref } from '../utils/routing';
 
 interface ContactPageProps {
   onNavigate: (page: PageType) => void;
 }
 
+type FieldErrorMap = Partial<Record<'name' | 'company' | 'email' | 'phone' | 'participants', string>>;
+
 export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrorMap>({});
   const [formData, setFormData] = useState({
     name: '',
     company: '',
@@ -34,20 +38,55 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
+    const fieldName = e.target.name as keyof FieldErrorMap;
     setFormError(null);
+    if (fieldErrors[fieldName]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[fieldName];
+        return next;
+      });
+    }
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.email.includes('@')) {
-      setFormError('Format email belum valid — pastikan mencantumkan alamat dengan tanda @.');
-      return;
+    const errors: FieldErrorMap = {};
+
+    if (formData.name.trim().length < 2) {
+      errors.name = 'Isi nama lengkap minimal 2 karakter.';
+    }
+    if (formData.company.trim().length < 2) {
+      errors.company = 'Isi nama perusahaan, instansi, atau komunitas.';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      errors.email = 'Format email belum valid (contoh: nama@perusahaan.com).';
     }
     if (formData.phone.replace(/\D/g, '').length < 9) {
-      setFormError('Nomor WhatsApp minimal 9 digit agar tim kami dapat menghubungi Anda.');
+      errors.phone = 'Nomor WhatsApp minimal 9 digit agar tim kami dapat menghubungi Anda.';
+    }
+    const participantCount = Number(formData.participants);
+    if (!Number.isFinite(participantCount) || participantCount < 10) {
+      errors.participants = 'Jumlah peserta minimal 10 orang.';
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setFormError('Mohon periksa kolom bertanda merah sebelum melanjutkan.');
+      const firstInvalidField = Object.keys(errors)[0] as keyof FieldErrorMap;
+      const inputIdMap: Record<keyof FieldErrorMap, string> = {
+        name: 'contact-name',
+        company: 'contact-company',
+        email: 'contact-email',
+        phone: 'contact-phone',
+        participants: 'contact-participants',
+      };
+      document.getElementById(inputIdMap[firstInvalidField])?.focus();
       return;
     }
+
+    setFieldErrors({});
     setFormError(null);
     setSubmitted(true);
   };
@@ -78,28 +117,39 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
     <div className="min-h-screen bg-[#FAF9F6] text-[#111315] pt-24 sm:pt-28 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]"
+        >
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
+            <a
+              href={buildPageHref('home')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('home');
+              }}
               className="hover:text-[#945600] transition-colors cursor-pointer"
             >
               Beranda
-            </button>
+            </a>
             <span aria-hidden="true">/</span>
-            <span className="text-[#945600] font-semibold">Kontak & Proposal</span>
+            <span className="text-[#945600] font-semibold">Kontak &amp; Proposal</span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
+          <a
+            href={buildPageHref('home')}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onNavigate('home');
+            }}
             className="inline-flex items-center gap-1.5 text-[#3F444D] hover:text-[#111315] transition-colors font-medium cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Kembali</span>
-          </button>
-        </div>
+          </a>
+        </nav>
 
         {/* Header */}
         <div className="py-12 border-b border-[#E5E3DC] max-w-3xl">
@@ -189,11 +239,18 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       name="name"
                       autoComplete="name"
                       required
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      aria-describedby={fieldErrors.name ? 'contact-name-err' : undefined}
                       value={formData.name}
                       onChange={handleChange}
                       placeholder="Budi Santoso"
-                      className={inputClass}
+                      className={`${inputClass} ${fieldErrors.name ? 'border-[#B91C1C]' : ''}`}
                     />
+                    {fieldErrors.name && (
+                      <p id="contact-name-err" className="mt-1.5 text-xs text-[#991B1B]">
+                        {fieldErrors.name}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -206,11 +263,18 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       name="company"
                       autoComplete="organization"
                       required
+                      aria-invalid={Boolean(fieldErrors.company)}
+                      aria-describedby={fieldErrors.company ? 'contact-company-err' : undefined}
                       value={formData.company}
                       onChange={handleChange}
                       placeholder="PT Botani Seed Indonesia"
-                      className={inputClass}
+                      className={`${inputClass} ${fieldErrors.company ? 'border-[#B91C1C]' : ''}`}
                     />
+                    {fieldErrors.company && (
+                      <p id="contact-company-err" className="mt-1.5 text-xs text-[#991B1B]">
+                        {fieldErrors.company}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -225,11 +289,18 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       name="email"
                       autoComplete="email"
                       required
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      aria-describedby={fieldErrors.email ? 'contact-email-err' : undefined}
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="budi@perusahaan.com"
-                      className={inputClass}
+                      className={`${inputClass} ${fieldErrors.email ? 'border-[#B91C1C]' : ''}`}
                     />
+                    {fieldErrors.email && (
+                      <p id="contact-email-err" className="mt-1.5 text-xs text-[#991B1B]">
+                        {fieldErrors.email}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -242,11 +313,18 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       name="phone"
                       autoComplete="tel"
                       required
+                      aria-invalid={Boolean(fieldErrors.phone)}
+                      aria-describedby={fieldErrors.phone ? 'contact-phone-err' : undefined}
                       value={formData.phone}
                       onChange={handleChange}
                       placeholder="0812-3456-7890"
-                      className={inputClass}
+                      className={`${inputClass} ${fieldErrors.phone ? 'border-[#B91C1C]' : ''}`}
                     />
+                    {fieldErrors.phone && (
+                      <p id="contact-phone-err" className="mt-1.5 text-xs text-[#991B1B]">
+                        {fieldErrors.phone}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -262,10 +340,10 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       onChange={handleChange}
                       className={`${inputClass} cursor-pointer`}
                     >
-                      <option value="Corporate & Family Gathering">Corporate & Family Gathering</option>
-                      <option value="Team Building & Outbound">Team Building & Outbound</option>
-                      <option value="Adventure & Outdoor Expeditions">Adventure & Outdoor Expeditions</option>
-                      <option value="Event Management & Production">Event Management & Production</option>
+                      <option value="Corporate & Family Gathering">Corporate &amp; Family Gathering</option>
+                      <option value="Team Building & Outbound">Team Building &amp; Outbound</option>
+                      <option value="Adventure & Outdoor Expeditions">Adventure &amp; Outdoor Expeditions</option>
+                      <option value="Event Management & Production">Event Management &amp; Production</option>
                       <option value="Kombinasi / Konsultasi Kustom">Kombinasi / Konsultasi Kustom</option>
                     </select>
                   </div>
@@ -280,11 +358,18 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       name="participants"
                       required
                       min="10"
+                      aria-invalid={Boolean(fieldErrors.participants)}
+                      aria-describedby={fieldErrors.participants ? 'contact-participants-err' : undefined}
                       value={formData.participants}
                       onChange={handleChange}
                       placeholder="Contoh: 75"
-                      className={`${inputClass} font-mono`}
+                      className={`${inputClass} font-mono ${fieldErrors.participants ? 'border-[#B91C1C]' : ''}`}
                     />
+                    {fieldErrors.participants && (
+                      <p id="contact-participants-err" className="mt-1.5 text-xs text-[#991B1B]">
+                        {fieldErrors.participants}
+                      </p>
+                    )}
                   </div>
                 </div>
 

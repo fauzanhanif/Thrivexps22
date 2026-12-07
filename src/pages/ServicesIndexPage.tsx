@@ -3,6 +3,7 @@ import { PageType } from '../types';
 import { ArrowLeft, ArrowUpRight, Camera } from 'lucide-react';
 import { SERVICE_SUBMENUS, SERVICE_DETAILS } from '../data/thriveData';
 import { Reveal } from '../components/Reveal';
+import { buildPageHref } from '../utils/routing';
 
 interface ServicesIndexPageProps {
   onNavigate: (page: PageType) => void;
@@ -13,28 +14,39 @@ export const ServicesIndexPage: React.FC<ServicesIndexPageProps> = ({ onNavigate
     <div className="min-h-screen bg-[#FAF9F6] text-[#111315] pt-24 sm:pt-28 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]"
+        >
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
+            <a
+              href={buildPageHref('home')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('home');
+              }}
               className="hover:text-[#945600] transition-colors cursor-pointer"
             >
               Beranda
-            </button>
+            </a>
             <span aria-hidden="true">/</span>
-            <span className="text-[#945600] font-semibold">Layanan & Aktivitas</span>
+            <span className="text-[#945600] font-semibold">Layanan &amp; Aktivitas</span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
+          <a
+            href={buildPageHref('home')}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onNavigate('home');
+            }}
             className="inline-flex items-center gap-1.5 text-[#3F444D] hover:text-[#111315] transition-colors font-medium cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Kembali ke Beranda</span>
-          </button>
-        </div>
+          </a>
+        </nav>
 
         {/* Hero */}
         <div className="py-12 border-b border-[#E5E3DC] max-w-3xl">
@@ -116,14 +128,18 @@ export const ServicesIndexPage: React.FC<ServicesIndexPageProps> = ({ onNavigate
                         </span>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => onNavigate(sub.id)}
+                      <a
+                        href={buildPageHref(sub.id)}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                          e.preventDefault();
+                          onNavigate(sub.id);
+                        }}
                         className="bg-[#F5B700] hover:bg-[#E0A500] text-[#111315] font-display font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                       >
                         <span>Buka Rincian</span>
                         <ArrowUpRight className="w-4 h-4" />
-                      </button>
+                      </a>
                     </div>
                   </div>
                 </article>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { PageType, PortfolioProject } from '../types';
 import {
   ArrowLeft,
@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { PORTFOLIO_PROJECTS, CLIENT_LOGOS } from '../data/thriveData';
 import { Reveal } from '../components/Reveal';
+import { buildPageHref } from '../utils/routing';
+import { useAccessibleModal } from '../hooks/useAccessibleModal';
 
 interface PortfolioPageProps {
   onNavigate: (page: PageType) => void;
@@ -19,42 +21,55 @@ interface PortfolioPageProps {
 
 export const PortfolioPage: React.FC<PortfolioPageProps> = ({ onNavigate }) => {
   const [activeVideoProject, setActiveVideoProject] = useState<PortfolioProject | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!activeVideoProject) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveVideoProject(null);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeVideoProject]);
+  const handleCloseVideo = useCallback(() => {
+    setActiveVideoProject(null);
+  }, []);
+
+  useAccessibleModal({
+    isOpen: activeVideoProject !== null,
+    onClose: handleCloseVideo,
+    containerRef: modalRef,
+  });
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#111315] pt-24 sm:pt-28 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
-        <div className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center justify-between pb-6 border-b border-[#E5E3DC] text-xs font-mono text-[#5C626D]"
+        >
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
+            <a
+              href={buildPageHref('home')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                onNavigate('home');
+              }}
               className="hover:text-[#945600] transition-colors cursor-pointer"
             >
               Beranda
-            </button>
+            </a>
             <span aria-hidden="true">/</span>
-            <span className="text-[#945600] font-semibold">Portofolio & Klien</span>
+            <span className="text-[#945600] font-semibold">Portofolio &amp; Klien</span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
+          <a
+            href={buildPageHref('home')}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onNavigate('home');
+            }}
             className="inline-flex items-center gap-1.5 text-[#3F444D] hover:text-[#111315] transition-colors font-sans font-medium cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Kembali</span>
-          </button>
-        </div>
+          </a>
+        </nav>
 
         {/* Hero */}
         <div className="py-12 border-b border-[#E5E3DC] max-w-3xl">
@@ -183,21 +198,29 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({ onNavigate }) => {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-5">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('gallery')}
+                    <a
+                      href={buildPageHref('gallery')}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        e.preventDefault();
+                        onNavigate('gallery');
+                      }}
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3F444D] hover:text-[#945600] hover:underline cursor-pointer"
                     >
-                      Lihat Galeri Foto & Video
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('contact')}
+                      Lihat Galeri Foto &amp; Video
+                    </a>
+                    <a
+                      href={buildPageHref('contact')}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        e.preventDefault();
+                        onNavigate('contact');
+                      }}
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#945600] hover:text-[#111315] hover:underline cursor-pointer"
                     >
                       <span>Konsultasikan Acara Serupa</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
+                    </a>
                   </div>
                 </div>
               </article>
@@ -216,7 +239,9 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({ onNavigate }) => {
           onClick={() => setActiveVideoProject(null)}
         >
           <div
-            className="relative w-full max-w-4xl bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+            ref={modalRef}
+            tabIndex={-1}
+            className="relative w-full max-w-4xl bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl focus:outline-none"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white">
