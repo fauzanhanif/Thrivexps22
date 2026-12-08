@@ -286,13 +286,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
             <div className="py-8 sm:px-6 first:pl-0">
               <div className="font-display font-bold text-3xl sm:text-4xl text-white tabular-nums">
-                500+
+                99+
               </div>
               <p className="text-xs text-[#C7CDD6] mt-1.5">Acara Terselenggara</p>
             </div>
             <div className="py-8 px-4 sm:px-6">
               <div className="font-display font-bold text-3xl sm:text-4xl text-[#F5B700] tabular-nums">
-                45.000+
+                1.000+
               </div>
               <p className="text-xs text-[#C7CDD6] mt-1.5">Peserta Terlibat</p>
             </div>
