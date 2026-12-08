@@ -1,6 +1,6 @@
 import React from 'react';
 import { PageType } from '../types';
-import { ArrowUpRight, Phone, Mail, MapPin, Instagram } from 'lucide-react';
+import { ArrowUpRight, Phone, Mail, MapPin, Instagram, Youtube } from 'lucide-react';
 import { SERVICE_SUBMENUS } from '../data/thriveData';
 import { ThriveLogo } from './ThriveLogo';
 import { buildPageHref } from '../utils/routing';
@@ -172,6 +172,39 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   className="hover:text-[#945600] transition-colors"
                 >
                   @thriveexperience.eo
+                </a>
+              </div>
+              <div className="flex items-center gap-3">
+                <Youtube className="w-4 h-4 text-[#945600] shrink-0" />
+                <a
+                  href="https://www.youtube.com/@thriveexperience_eo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#945600] transition-colors"
+                >
+                  YouTube · @thriveexperience_eo
+                </a>
+              </div>
+              <div className="flex items-center gap-3">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4 h-4 text-[#945600] shrink-0"
+                >
+                  <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                </svg>
+                <a
+                  href="https://www.tiktok.com/@thriveexperiencee"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#945600] transition-colors"
+                >
+                  TikTok · @thriveexperiencee
                 </a>
               </div>
               <div className="pt-2">

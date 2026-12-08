@@ -7,6 +7,7 @@ import {
   Mail,
   MapPin,
   Instagram,
+  Youtube,
   CheckCircle2,
   Clock,
   ArrowUpRight,
@@ -509,6 +510,51 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       className="text-[#945600] hover:underline font-medium"
                     >
                       @thriveexperience.eo
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-lg bg-[#F3F1EC] text-[#111315] flex items-center justify-center shrink-0">
+                    <Youtube className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="font-semibold text-[#111315] block">YouTube</span>
+                    <a
+                      href="https://www.youtube.com/@thriveexperience_eo"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#945600] hover:underline font-medium"
+                    >
+                      @thriveexperience_eo
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-lg bg-[#F3F1EC] text-[#111315] flex items-center justify-center shrink-0">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-4 h-4"
+                    >
+                      <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                    </svg>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-[#111315] block">TikTok</span>
+                    <a
+                      href="https://www.tiktok.com/@thriveexperiencee"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#945600] hover:underline font-medium"
+                    >
+                      @thriveexperiencee
                     </a>
                   </div>
                 </div>

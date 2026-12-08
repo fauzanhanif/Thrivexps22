@@ -24,6 +24,7 @@ interface ServiceDetailPageProps {
 
 export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, onNavigate }) => {
   const service = SERVICE_DETAILS[pageId] || SERVICE_DETAILS['service-gathering'];
+  const isProductionPreview = pageId === 'service-production';
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [selectedMediaIdx, setSelectedMediaIdx] = useState<number | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -171,7 +172,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
                 <div className="absolute bottom-4 left-4 right-4 text-white">
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#F5B700] mb-1">
                     <Camera className="w-3.5 h-3.5" />
-                    <span>Dokumentasi Kegiatan</span>
+                    <span>{isProductionPreview ? 'Ilustrasi Konsep Layanan' : 'Dokumentasi Kegiatan'}</span>
                   </div>
                   <p className="text-xs text-white/90 leading-snug">
                     {service.imageCaption}
@@ -206,20 +207,24 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
             <div>
               <p className="text-xs uppercase tracking-[0.16em] font-medium text-[#945600]">
-                Galeri Foto & Video Kegiatan
+                {isProductionPreview ? 'Contoh Konsep MICE' : 'Galeri Foto & Video Kegiatan'}
               </p>
               <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#111315] mt-1">
-                Contoh Suasana & Dokumentasi
+                {isProductionPreview ? 'Contoh Acara yang Siap Kami Layani' : 'Contoh Suasana & Dokumentasi'}
               </h2>
             </div>
             <span className="text-xs text-[#5C626D]">
-              Klik foto untuk memperbesar atau klik video untuk memutar
+              {isProductionPreview
+                ? 'Klik gambar untuk memperbesar tampilan contoh'
+                : 'Klik foto untuk memperbesar atau klik video untuk memutar'}
             </span>
           </div>
 
           <div
             className={`grid grid-cols-1 gap-6 ${
-              service.galleryImages.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-3'
+              service.galleryImages.length === 2 || service.galleryImages.length === 4
+                ? 'md:grid-cols-2'
+                : 'md:grid-cols-3'
             }`}
           >
             {service.galleryImages.map((media, i) => (
@@ -246,7 +251,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
                     </div>
                   )}
                   <span className="absolute bottom-3 left-3.5 text-[11px] font-mono font-medium text-white">
-                    {media.mediaType === 'video' ? 'Putar Video' : 'Lihat Foto'}
+                    {media.mediaType === 'video' ? 'Putar Video' : isProductionPreview ? 'Lihat Contoh' : 'Lihat Foto'}
                   </span>
                 </div>
                 <div className="p-4 flex-1">
@@ -446,7 +451,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
             <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white">
               <div className="min-w-0">
                 <div className="text-[11px] text-[#F5B700] font-mono truncate">
-                  {service.title} · {activeMedia.mediaType === 'video' ? 'Video Dokumentasi' : 'Foto Kegiatan'}
+                  {service.title} · {activeMedia.mediaType === 'video' ? 'Video Koordinasi' : isProductionPreview ? 'Contoh Konsep Layanan' : 'Foto Kegiatan'}
                 </div>
                 <h3 className="font-display font-bold text-sm sm:text-base text-white truncate">
                   {activeMedia.caption}

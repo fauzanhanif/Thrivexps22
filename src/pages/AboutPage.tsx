@@ -7,6 +7,8 @@ import {
   HeartHandshake,
   Award,
   Compass,
+  Instagram,
+  Youtube,
 } from 'lucide-react';
 import { ThriveLogo } from '../components/ThriveLogo';
 import { Reveal } from '../components/Reveal';
@@ -148,6 +150,111 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 </Reveal>
               );
             })}
+          </div>
+        </div>
+
+        {/* Official Social Media Channels */}
+        <div className="py-14 border-b border-[#E5E3DC]">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#945600] mb-2">
+                Kanal Resmi Thrive Experience
+              </p>
+              <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#111315] tracking-[-0.02em]">
+                Ikuti Dokumentasi &amp; Update Kegiatan Kami
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-[#5C626D] max-w-md">
+              Lihat cuplikan aftermovie, keseruan outbound, dan liputan di balik layar dari berbagai kota melalui akun media sosial resmi kami.
+            </p>
+          </Reveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <a
+              href="https://instagram.com/thriveexperience.eo"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white border border-[#E5E3DC] hover:border-[#111315] rounded-2xl p-6 transition-colors group flex items-start justify-between gap-4"
+            >
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#F3F1EC] text-[#111315] flex items-center justify-center shrink-0">
+                  <Instagram className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-mono uppercase tracking-[0.12em] text-[#945600] block">
+                    Instagram
+                  </span>
+                  <span className="font-display font-bold text-base text-[#111315] group-hover:text-[#945600] transition-colors block truncate mt-0.5">
+                    @thriveexperience.eo
+                  </span>
+                  <p className="text-xs text-[#5C626D] mt-1">
+                    Foto kegiatan terbaru, reels outing, dan agenda event klien.
+                  </p>
+                </div>
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-[#5C626D] group-hover:text-[#945600] shrink-0 mt-1" />
+            </a>
+
+            <a
+              href="https://www.youtube.com/@thriveexperience_eo"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white border border-[#E5E3DC] hover:border-[#111315] rounded-2xl p-6 transition-colors group flex items-start justify-between gap-4"
+            >
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#F3F1EC] text-[#111315] flex items-center justify-center shrink-0">
+                  <Youtube className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-mono uppercase tracking-[0.12em] text-[#945600] block">
+                    YouTube
+                  </span>
+                  <span className="font-display font-bold text-base text-[#111315] group-hover:text-[#945600] transition-colors block truncate mt-0.5">
+                    @thriveexperience_eo
+                  </span>
+                  <p className="text-xs text-[#5C626D] mt-1">
+                    Video aftermovie lengkap, drone highlight, dan liputan kegiatan.
+                  </p>
+                </div>
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-[#5C626D] group-hover:text-[#945600] shrink-0 mt-1" />
+            </a>
+
+            <a
+              href="https://www.tiktok.com/@thriveexperiencee"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white border border-[#E5E3DC] hover:border-[#111315] rounded-2xl p-6 transition-colors group flex items-start justify-between gap-4"
+            >
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#F3F1EC] text-[#111315] flex items-center justify-center shrink-0">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-5 h-5"
+                  >
+                    <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                  </svg>
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-mono uppercase tracking-[0.12em] text-[#945600] block">
+                    TikTok
+                  </span>
+                  <span className="font-display font-bold text-base text-[#111315] group-hover:text-[#945600] transition-colors block truncate mt-0.5">
+                    @thriveexperiencee
+                  </span>
+                  <p className="text-xs text-[#5C626D] mt-1">
+                    Momen singkat games seru, ice-breaking, dan suasana lapangan.
+                  </p>
+                </div>
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-[#5C626D] group-hover:text-[#945600] shrink-0 mt-1" />
+            </a>
           </div>
         </div>
 

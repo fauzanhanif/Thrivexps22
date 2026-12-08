@@ -42,7 +42,7 @@ const ROUTE_SEO_META: Record<PageType, RouteSeoMeta> = {
   'service-production': {
     title: 'Event Management & Production | THRIVE EXPERIENCE',
     description:
-      'Solusi turnkey manajemen acara, tata panggung, audio visual konser, LED screen, MC profesional, dan show director berpengalaman.',
+      'Layanan manajemen acara, tata panggung, audio visual, LED screen, MC profesional, dan koordinasi kru lapangan yang siap melayani acara MICE perusahaan Anda.',
     imageRelativePath: 'media/events/wa-vid-11.jpg',
   },
   about: {
@@ -131,7 +131,11 @@ function buildStructuredData(page: PageType, canonicalUrl: string, imageUrl: str
       addressCountry: 'ID',
     },
     areaServed: ['Bogor', 'Jabodetabek', 'Jawa Barat', 'Indonesia'],
-    sameAs: ['https://instagram.com/thriveexperience.eo'],
+    sameAs: [
+      'https://instagram.com/thriveexperience.eo',
+      'https://www.youtube.com/@thriveexperience_eo',
+      'https://www.tiktok.com/@thriveexperiencee',
+    ],
   };
 
   const graph: Record<string, unknown>[] = [baseOrg];

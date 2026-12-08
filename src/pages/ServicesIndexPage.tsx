@@ -89,7 +89,9 @@ export const ServicesIndexPage: React.FC<ServicesIndexPageProps> = ({ onNavigate
                         </span>
                         <span className="inline-flex items-center gap-1.5 text-white/90">
                           <Camera className="w-3.5 h-3.5 text-[#F5B700]" />
-                          {photoCount} Foto · {videoCount} Video
+                          {sub.id === 'service-production'
+                            ? `${photoCount} Contoh Konsep`
+                            : `${photoCount} Foto · ${videoCount} Video`}
                         </span>
                       </div>
                       <h2 className="font-display font-bold text-2xl sm:text-[26px] text-white leading-snug">

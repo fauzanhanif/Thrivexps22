@@ -1,4 +1,6 @@
 import { SubmenuItem, ServiceDetail, PortfolioProject, GalleryItem } from '../types';
+import miceStageImg from '../assets/images/mice_event_stage_1796707895104.jpg';
+import miceConferenceImg from '../assets/images/mice_conference_hall_1796707897298.jpg';
 
 const resolvePublicAsset = (relativePath: string): string => {
   const baseUrl = import.meta.env.BASE_URL || './';
@@ -78,11 +80,11 @@ export const SERVICE_SUBMENUS: SubmenuItem[] = [
   {
     id: 'service-production',
     title: 'Event Management & Production',
-    tagline: 'Penanganan acara menyeluruh dari koordinasi lapangan, panggung, tata suara, MC, hingga tim dokumentasi',
+    tagline: 'Layanan manajemen acara, koordinasi lapangan, panggung, tata suara, MC, hingga dokumentasi yang siap kami sediakan',
     category: 'Production',
     badge: 'Full Service',
     iconName: 'Layers',
-    image: resolvePublicAsset('media/events/wa-vid-11.jpg')
+    image: miceStageImg
   }
 ];
 
@@ -356,35 +358,28 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   'service-production': {
     id: 'service-production',
     title: 'Event Management & Production',
-    subtitle: 'Solusi Turnkey Eksekusi Event: Audio Visual, Stage, Lighting, & Talent',
-    category: 'Production & Show Direction',
-    description: 'Mengubah ide kreatif menjadi panggung pertunjukan yang memukau. Tim produksi Thrive menangani seluruh aspek teknis: mulai dari visual 3D rendering venue, konstruksi panggung megah, sistem tata suara standar konser, tata lampu dinamis, multimedia LED screen, hingga manajemen talent dan artis.',
-    heroImage: resolvePublicAsset('media/events/wa-vid-11.jpg'),
+    subtitle: 'Layanan Terintegrasi Manajemen Acara, Panggung, Audio Visual & Koordinasi Lapangan',
+    category: 'MICE & Event Production',
+    description: 'Thrive Experience siap menyediakan dan melayani kebutuhan manajemen acara hingga produksi teknis menyeluruh untuk perusahaan maupun instansi Anda. Mulai dari perencanaan konsep dan tata letak venue, penyediaan panggung, sistem tata suara, tata lampu, layar LED multimedia, hingga koordinasi MC, pengisi acara, dan kru lapangan dalam satu pintu.',
+    heroImage: miceStageImg,
     galleryImages: [
       {
-        url: resolvePublicAsset('media/events/wa-vid-11.jpg'),
-        caption: 'Briefing rute, keselamatan, dan rundown oleh tim lapangan Thrive Experience di Dermaga Pulau Wayang',
+        url: miceStageImg,
+        caption: 'Contoh Konsep Layanan: Panggung MICE, Audio Mixing & Tata Lampu Gala Dinner Korporasi',
         mediaType: 'image'
       },
       {
-        url: resolvePublicAsset('media/events/bs-photo-1.jpg'),
-        caption: 'Koordinasi armada bus pariwisata eksekutif dan logistik perjalanan klien korporasi',
+        url: miceConferenceImg,
+        caption: 'Contoh Konsep Layanan: Konferensi Bisnis, Corporate Summit, Videotron LED & Multi-Kamera',
         mediaType: 'image'
-      },
-      {
-        url: resolvePublicAsset('media/events/wa-vid-11.jpg'),
-        caption: 'Video Briefing Lapangan & Koordinasi Kru Thrive Experience bersama Peserta',
-        mediaType: 'video',
-        videoEmbedUrl: 'https://drive.google.com/file/d/1zLk7LKc0ctTClw8Wj4gKvKPhEInvYxSU/preview',
-        videoOrientation: 'landscape'
       }
     ],
     highlights: [
-      'Visualisasi konsep venue berbasis 3D CAD & Digital Rendering sebelum eksekusi',
-      'Sound System Line Array standar konser internasional (5.000 - 40.000 Watt)',
-      'LED Screen Display P2.9 / P3.9 Indoor & Outdoor dengan refresh rate tinggi',
-      'Show Director, Stage Manager, dan Floor Crew berpengalaman di event nasional',
-      'Koneksi luas dengan MC profesional, band pengisi acara, dan artis ternama'
+      'Perencanaan konsep acara dan tata letak venue disesuaikan dengan tujuan serta anggaran klien',
+      'Penyediaan sistem tata suara, tata lampu panggung, dan multimedia LED screen terkoordinasi',
+      'Show Director, Stage Manager, dan Floor Crew terlatih bersama mitra teknis produksi tepercaya',
+      'Pengalaman nyata mengelola koordinasi peserta, rundown lapangan, dan ketepatan waktu acara',
+      'Jejaring MC profesional, band pengisi acara, hiburan, serta tim dokumentasi foto dan video'
     ],
     activities: [
       'Grand Opening Ceremony & Product Launching',
@@ -403,7 +398,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
     inclusions: [
       'Panggung rigging / melamin customized sesuai ukuran venue',
-      'Sistem tata suara (Sound system) premium beserta sound engineer ahli',
+      'Sistem tata suara (Sound system) lengkap beserta sound engineer',
       'Tata lampu panggung (Moving head beam, par LED, follow spot, hazer effect)',
       'Videotron LED Screen resolusi tajam beserta video playback switcher',
       'Show Director, Stage Manager, Lighting Operator & Audio Engineer',
@@ -414,25 +409,25 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     idealFor: [
       'Peluncuran produk baru (Product Launching)',
       'Ulang tahun korporasi (Corporate Anniversary & Gala Dinner)',
-      'Malam penganugerahan (National Awarding Night)',
-      'Konferensi industri berskala besar & konser apresiasi karyawan'
+      'Malam penganugerahan (Company Awarding Night)',
+      'Konferensi bisnis, seminar perusahaan, & rapat kerja tahunan'
     ],
     startingPrice: 'Customized (Sesuai Spesifikasi Teknis & Skala Venue)',
     minParticipants: 50,
     duration: 'Persiapan H-1 hingga Hari-H (Turnkey Project)',
-    imageCaption: 'Produksi Panggung & Tata Lampu Konser Korporasi oleh Thrive Experience',
+    imageCaption: 'Ilustrasi Konsep Layanan MICE & Gala Dinner yang Siap Kami Sediakan untuk Acara Anda',
     faqs: [
       {
-        q: 'Apakah tim Thrive dapat membantu pengurusan izin keramaian kepolisian dan genset?',
-        a: 'Ya. Sebagai EO profesional, kami menangani seluruh perizinan resmi kepolisian, satgas setempat, hingga koordinasi genset daya cadangan tanpa membebani klien.'
+        q: 'Apakah tim Thrive dapat membantu pengurusan izin acara dan penyediaan genset?',
+        a: 'Ya. Kami siap membantu koordinasi perizinan keramaian setempat, pengaturan keamanan lokasi, hingga penyediaan genset daya cadangan bersama mitra vendor teknis kami.'
       },
       {
-        q: 'Apakah bisa mengundang artis nasional atau bintang tamu tertentu?',
-        a: 'Bisa. Kami memiliki jalur langsung dengan manajemen artis, band ternama, komika stand-up, dan MC papan atas Indonesia dengan biaya negosiasi transparan.'
+        q: 'Apakah bisa menyediakan MC profesional, band hiburan, atau pengisi acara tertentu?',
+        a: 'Tentu. Kami siap memfasilitasi penyediaan MC berpengalaman, live band, pengisi acara hiburan, maupun bintang tamu melalui jejaring mitra talent kami secara transparan.'
       },
       {
         q: 'Bagaimana jika event kami diadakan secara hybrid (online & offline)?',
-        a: 'Kami memiliki tim broadcast khusus dengan setup multi-kamera PTZ/Broadcast, audio interface studio, dan platform streaming aman berkapasitas ribuan pemirsa online.'
+        a: 'Kami siap melayani format hybrid melalui koordinasi setup multi-kamera, audio interface, serta platform live streaming bersama tim partner produksi audio visual kami.'
       }
     ]
   }
