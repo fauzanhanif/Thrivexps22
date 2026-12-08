@@ -236,5 +236,8 @@ export function applyRouteSeo(page: PageType): void {
     jsonLdScript.type = 'application/ld+json';
     document.head.appendChild(jsonLdScript);
   }
-  jsonLdScript.textContent = JSON.stringify(buildStructuredData(page, canonicalUrl, imageUrl));
+  jsonLdScript.textContent = JSON.stringify(buildStructuredData(page, canonicalUrl, imageUrl)).replace(
+    /</g,
+    '\\u003c'
+  );
 }

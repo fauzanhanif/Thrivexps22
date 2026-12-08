@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { PageType } from '../types';
 import {
   ArrowLeft,
@@ -16,6 +17,7 @@ import {
 import { SERVICE_DETAILS, SERVICE_SUBMENUS } from '../data/thriveData';
 import { buildPageHref } from '../utils/routing';
 import { useAccessibleModal } from '../hooks/useAccessibleModal';
+import { sanitizeEmbedUrl, buildSafeWhatsAppUrl } from '../utils/security';
 
 interface ServiceDetailPageProps {
   pageId: string;
@@ -60,6 +62,12 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
 
   const activeMedia =
     selectedMediaIdx !== null ? service.galleryImages[selectedMediaIdx] ?? null : null;
+  const safeActiveEmbedUrl =
+    activeMedia?.mediaType === 'video' ? sanitizeEmbedUrl(activeMedia.videoEmbedUrl) : null;
+  const consultationWaUrl = buildSafeWhatsAppUrl(
+    '6281380908800',
+    `Halo Thrive Experience, saya tertarik dengan layanan ${service.title}`
+  );
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#111315] pt-24 sm:pt-28 pb-24">
@@ -149,7 +157,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
                   <ArrowUpRight className="w-4 h-4" />
                 </a>
                 <a
-                  href={`https://wa.me/6281380908800?text=Halo%20Thrive%20Experience,%20saya%20tertarik%20dengan%20layanan%20${encodeURIComponent(service.title)}`}
+                  href={consultationWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="border border-[#CFC9BC] hover:border-[#111315] bg-white text-[#111315] font-medium text-sm px-6 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2"
@@ -421,7 +429,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
               </a>
 
               <a
-                href={`https://wa.me/6281380908800?text=Halo%20Thrive%20Experience,%20saya%20ingin%20konsultasi%20layanan%20${encodeURIComponent(service.title)}`}
+                href={consultationWaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full border border-[#CFC9BC] hover:border-[#111315] text-[#111315] font-medium text-sm py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2"
@@ -434,95 +442,107 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({ pageId, on
       </div>
 
       {/* Media Lightbox / Video Modal */}
-      {activeMedia && selectedMediaIdx !== null && (
-        <div
-          className="fixed inset-0 z-50 bg-[#111315]/90 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeMedia.caption}
-          onClick={handleCloseMedia}
-        >
+      {activeMedia &&
+        selectedMediaIdx !== null &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            ref={modalRef}
-            tabIndex={-1}
-            className="relative w-full max-w-5xl bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl focus:outline-none"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[70] bg-[#111315]/90 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeMedia.caption}
+            onClick={handleCloseMedia}
           >
-            <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white">
-              <div className="min-w-0">
-                <div className="text-[11px] text-[#F5B700] font-mono truncate">
-                  {service.title} · {activeMedia.mediaType === 'video' ? 'Video Koordinasi' : isProductionPreview ? 'Contoh Konsep Layanan' : 'Foto Kegiatan'}
+            <div
+              ref={modalRef}
+              tabIndex={-1}
+              className="relative w-full max-w-5xl max-h-[90vh] flex flex-col bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl focus:outline-none my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white shrink-0">
+                <div className="min-w-0">
+                  <div className="text-[11px] text-[#F5B700] font-mono truncate">
+                    {service.title} ·{' '}
+                    {activeMedia.mediaType === 'video'
+                      ? 'Video Koordinasi'
+                      : isProductionPreview
+                        ? 'Contoh Konsep Layanan'
+                        : 'Foto Kegiatan'}
+                  </div>
+                  <h3 className="font-display font-bold text-sm sm:text-base text-white truncate">
+                    {activeMedia.caption}
+                  </h3>
                 </div>
-                <h3 className="font-display font-bold text-sm sm:text-base text-white truncate">
-                  {activeMedia.caption}
-                </h3>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="font-mono text-xs text-[#C7CDD6] tabular-nums hidden sm:inline">
+                    {String(selectedMediaIdx + 1).padStart(2, '0')} /{' '}
+                    {String(service.galleryImages.length).padStart(2, '0')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCloseMedia}
+                    aria-label="Tutup media"
+                    className="w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="font-mono text-xs text-[#C7CDD6] tabular-nums hidden sm:inline">
-                  {String(selectedMediaIdx + 1).padStart(2, '0')} / {String(service.galleryImages.length).padStart(2, '0')}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCloseMedia}
-                  aria-label="Tutup media"
-                  className="w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="relative bg-black flex items-center justify-center min-h-[300px] max-h-[76vh]">
-              {activeMedia.mediaType === 'video' && activeMedia.videoEmbedUrl ? (
-                <div
-                  className={
-                    activeMedia.videoOrientation === 'portrait'
-                      ? 'h-[72vh] aspect-[9/16] max-w-full'
-                      : 'w-full aspect-video max-h-[72vh]'
-                  }
-                >
-                  <iframe
-                    src={activeMedia.videoEmbedUrl}
-                    title={activeMedia.caption}
-                    className="w-full h-full border-0"
-                    allow="autoplay; encrypted-media; fullscreen"
-                    allowFullScreen
+              <div className="relative bg-black flex items-center justify-center min-h-[280px] flex-1 overflow-hidden">
+                {activeMedia.mediaType === 'video' && safeActiveEmbedUrl ? (
+                  <div
+                    className={
+                      activeMedia.videoOrientation === 'portrait'
+                        ? 'h-[72vh] aspect-[9/16] max-w-full'
+                        : 'w-full aspect-video max-h-[72vh]'
+                    }
+                  >
+                    <iframe
+                      src={safeActiveEmbedUrl}
+                      title={activeMedia.caption}
+                      className="w-full h-full border-0"
+                      sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allow="autoplay; encrypted-media; fullscreen"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  <img
+                    src={activeMedia.url}
+                    alt={activeMedia.caption}
+                    referrerPolicy="no-referrer"
+                    className="w-full max-h-[72vh] object-contain"
                   />
-                </div>
-              ) : (
-                <img
-                  src={activeMedia.url}
-                  alt={activeMedia.caption}
-                  referrerPolicy="no-referrer"
-                  className="w-full max-h-[72vh] object-contain"
-                />
-              )}
+                )}
 
-              {service.galleryImages.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handlePrevMedia}
-                    aria-label="Media sebelumnya"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#111315]/80 hover:bg-[#111315] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNextMedia}
-                    aria-label="Media berikutnya"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#111315]/80 hover:bg-[#111315] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </>
-              )}
+                {service.galleryImages.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevMedia}
+                      aria-label="Media sebelumnya"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#111315]/80 hover:bg-[#111315] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextMedia}
+                      aria-label="Media berikutnya"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#111315]/80 hover:bg-[#111315] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

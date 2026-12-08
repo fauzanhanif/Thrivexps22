@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { PageType, PortfolioProject } from '../types';
 import {
   ArrowLeft,
@@ -14,6 +15,7 @@ import { PORTFOLIO_PROJECTS, CLIENT_LOGOS } from '../data/thriveData';
 import { Reveal } from '../components/Reveal';
 import { buildPageHref } from '../utils/routing';
 import { useAccessibleModal } from '../hooks/useAccessibleModal';
+import { sanitizeEmbedUrl } from '../utils/security';
 
 interface PortfolioPageProps {
   onNavigate: (page: PageType) => void;
@@ -32,6 +34,8 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({ onNavigate }) => {
     onClose: handleCloseVideo,
     containerRef: modalRef,
   });
+
+  const safeProjectEmbedUrl = sanitizeEmbedUrl(activeVideoProject?.videoEmbedUrl);
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#111315] pt-24 sm:pt-28 pb-24">
@@ -230,59 +234,65 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Video Player Modal */}
-      {activeVideoProject && activeVideoProject.videoEmbedUrl && (
-        <div
-          className="fixed inset-0 z-50 bg-[#111315]/90 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeVideoProject.title}
-          onClick={() => setActiveVideoProject(null)}
-        >
+      {activeVideoProject &&
+        safeProjectEmbedUrl &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            ref={modalRef}
-            tabIndex={-1}
-            className="relative w-full max-w-4xl bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl focus:outline-none"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[70] bg-[#111315]/90 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeVideoProject.title}
+            onClick={() => setActiveVideoProject(null)}
           >
-            <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white">
-              <div className="min-w-0">
-                <div className="text-[11px] text-[#F5B700] font-mono truncate">
-                  {activeVideoProject.client} · {activeVideoProject.location}
+            <div
+              ref={modalRef}
+              tabIndex={-1}
+              className="relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl focus:outline-none my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white shrink-0">
+                <div className="min-w-0">
+                  <div className="text-[11px] text-[#F5B700] font-mono truncate">
+                    {activeVideoProject.client} · {activeVideoProject.location}
+                  </div>
+                  <h3 className="font-display font-bold text-sm sm:text-base text-white truncate">
+                    {activeVideoProject.title}
+                  </h3>
                 </div>
-                <h3 className="font-display font-bold text-sm sm:text-base text-white truncate">
-                  {activeVideoProject.title}
-                </h3>
+                <button
+                  type="button"
+                  onClick={() => setActiveVideoProject(null)}
+                  aria-label="Tutup pemutar video"
+                  className="w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveVideoProject(null)}
-                aria-label="Tutup pemutar video"
-                className="w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
-            <div className="bg-black flex items-center justify-center min-h-[300px] max-h-[78vh]">
-              <div
-                className={
-                  activeVideoProject.videoOrientation === 'portrait'
-                    ? 'h-[72vh] aspect-[9/16] max-w-full'
-                    : 'w-full aspect-video max-h-[72vh]'
-                }
-              >
-                <iframe
-                  src={activeVideoProject.videoEmbedUrl}
-                  title={activeVideoProject.title}
-                  className="w-full h-full border-0"
-                  allow="autoplay; encrypted-media; fullscreen"
-                  allowFullScreen
-                />
+              <div className="bg-black flex items-center justify-center min-h-[280px] flex-1 overflow-hidden">
+                <div
+                  className={
+                    activeVideoProject.videoOrientation === 'portrait'
+                      ? 'h-[72vh] aspect-[9/16] max-w-full'
+                      : 'w-full aspect-video max-h-[72vh]'
+                  }
+                >
+                  <iframe
+                    src={safeProjectEmbedUrl}
+                    title={activeVideoProject.title}
+                    className="w-full h-full border-0"
+                    sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allow="autoplay; encrypted-media; fullscreen"
+                    allowFullScreen
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

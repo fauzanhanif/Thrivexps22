@@ -13,6 +13,25 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { buildPageHref } from '../utils/routing';
+import {
+  stripUnsafeChars,
+  sanitizeFieldValue,
+  buildSafeWhatsAppUrl,
+} from '../utils/security';
+
+const FIELD_MAX_LENGTH = {
+  name: 100,
+  company: 120,
+  email: 120,
+  phone: 24,
+  eventType: 80,
+  participants: 6,
+  preferredLocation: 120,
+  targetDate: 10,
+  notes: 800,
+} as const;
+
+const SAFE_EMAIL_REGEX = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,24}$/;
 
 interface ContactPageProps {
   onNavigate: (page: PageType) => void;
@@ -39,37 +58,45 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
-    const fieldName = e.target.name as keyof FieldErrorMap;
+    const fieldName = e.target.name as keyof typeof formData;
+    const maxLen = FIELD_MAX_LENGTH[fieldName] ?? 200;
+    const cleanValue = stripUnsafeChars(e.target.value, maxLen);
+
     setFormError(null);
-    if (fieldErrors[fieldName]) {
+    if (fieldName in fieldErrors && fieldErrors[fieldName as keyof FieldErrorMap]) {
       setFieldErrors((prev) => {
         const next = { ...prev };
-        delete next[fieldName];
+        delete next[fieldName as keyof FieldErrorMap];
         return next;
       });
     }
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData((prev) => ({ ...prev, [fieldName]: cleanValue }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const errors: FieldErrorMap = {};
 
-    if (formData.name.trim().length < 2) {
+    const cleanName = sanitizeFieldValue(formData.name, FIELD_MAX_LENGTH.name);
+    const cleanCompany = sanitizeFieldValue(formData.company, FIELD_MAX_LENGTH.company);
+    const cleanEmail = sanitizeFieldValue(formData.email, FIELD_MAX_LENGTH.email);
+    const phoneDigits = formData.phone.replace(/\D/g, '');
+    const participantCount = Number(formData.participants);
+
+    if (cleanName.length < 2) {
       errors.name = 'Isi nama lengkap minimal 2 karakter.';
     }
-    if (formData.company.trim().length < 2) {
+    if (cleanCompany.length < 2) {
       errors.company = 'Isi nama perusahaan, instansi, atau komunitas.';
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+    if (!SAFE_EMAIL_REGEX.test(cleanEmail)) {
       errors.email = 'Format email belum valid (contoh: nama@perusahaan.com).';
     }
-    if (formData.phone.replace(/\D/g, '').length < 9) {
-      errors.phone = 'Nomor WhatsApp minimal 9 digit agar tim kami dapat menghubungi Anda.';
+    if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+      errors.phone = 'Nomor WhatsApp harus terdiri dari 9–15 digit angka.';
     }
-    const participantCount = Number(formData.participants);
-    if (!Number.isFinite(participantCount) || participantCount < 10) {
-      errors.participants = 'Jumlah peserta minimal 10 orang.';
+    if (!Number.isInteger(participantCount) || participantCount < 10 || participantCount > 50000) {
+      errors.participants = 'Jumlah peserta harus antara 10 hingga 50.000 orang.';
     }
 
     if (Object.keys(errors).length > 0) {
@@ -93,20 +120,23 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   };
 
   const buildWhatsAppUrl = () => {
+    const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(formData.targetDate)
+      ? formData.targetDate
+      : 'Fleksibel / Belum Ditentukan';
     const msg = `Halo Thrive Experience, saya ingin meminta proposal resmi dengan rincian berikut:
-- Nama: ${formData.name}
-- Perusahaan / Komunitas: ${formData.company}
-- Email: ${formData.email}
-- No. WhatsApp: ${formData.phone}
-- Kategori Layanan: ${formData.eventType}
-- Estimasi Peserta: ${formData.participants} orang
-- Preferensi Lokasi: ${formData.preferredLocation}
-- Rencana Tanggal: ${formData.targetDate || 'Fleksibel / Belum Ditentukan'}
-- Kebutuhan Khusus: ${formData.notes || '-'}
+- Nama: ${sanitizeFieldValue(formData.name, FIELD_MAX_LENGTH.name)}
+- Perusahaan / Komunitas: ${sanitizeFieldValue(formData.company, FIELD_MAX_LENGTH.company)}
+- Email: ${sanitizeFieldValue(formData.email, FIELD_MAX_LENGTH.email)}
+- No. WhatsApp: ${sanitizeFieldValue(formData.phone, FIELD_MAX_LENGTH.phone)}
+- Kategori Layanan: ${sanitizeFieldValue(formData.eventType, FIELD_MAX_LENGTH.eventType)}
+- Estimasi Peserta: ${Math.min(50000, Math.max(10, Number(formData.participants) || 10))} orang
+- Preferensi Lokasi: ${sanitizeFieldValue(formData.preferredLocation, FIELD_MAX_LENGTH.preferredLocation) || '-'}
+- Rencana Tanggal: ${safeDate}
+- Kebutuhan Khusus: ${sanitizeFieldValue(formData.notes, FIELD_MAX_LENGTH.notes) || '-'}
 
 Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
 
-    return `https://wa.me/6281380908800?text=${encodeURIComponent(msg)}`;
+    return buildSafeWhatsAppUrl('6281380908800', msg);
   };
 
   const inputClass =
@@ -240,6 +270,7 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       name="name"
                       autoComplete="name"
                       required
+                      maxLength={FIELD_MAX_LENGTH.name}
                       aria-invalid={Boolean(fieldErrors.name)}
                       aria-describedby={fieldErrors.name ? 'contact-name-err' : undefined}
                       value={formData.name}
@@ -264,6 +295,7 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       name="company"
                       autoComplete="organization"
                       required
+                      maxLength={FIELD_MAX_LENGTH.company}
                       aria-invalid={Boolean(fieldErrors.company)}
                       aria-describedby={fieldErrors.company ? 'contact-company-err' : undefined}
                       value={formData.company}
@@ -290,6 +322,7 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       name="email"
                       autoComplete="email"
                       required
+                      maxLength={FIELD_MAX_LENGTH.email}
                       aria-invalid={Boolean(fieldErrors.email)}
                       aria-describedby={fieldErrors.email ? 'contact-email-err' : undefined}
                       value={formData.email}
@@ -314,6 +347,7 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       name="phone"
                       autoComplete="tel"
                       required
+                      maxLength={FIELD_MAX_LENGTH.phone}
                       aria-invalid={Boolean(fieldErrors.phone)}
                       aria-describedby={fieldErrors.phone ? 'contact-phone-err' : undefined}
                       value={formData.phone}
@@ -358,7 +392,8 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       type="number"
                       name="participants"
                       required
-                      min="10"
+                      min={10}
+                      max={50000}
                       aria-invalid={Boolean(fieldErrors.participants)}
                       aria-describedby={fieldErrors.participants ? 'contact-participants-err' : undefined}
                       value={formData.participants}
@@ -383,6 +418,7 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                       id="contact-location"
                       type="text"
                       name="preferredLocation"
+                      maxLength={FIELD_MAX_LENGTH.preferredLocation}
                       value={formData.preferredLocation}
                       onChange={handleChange}
                       placeholder="Contoh: Bogor / Puncak / Bandung"
@@ -413,6 +449,7 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                     id="contact-notes"
                     name="notes"
                     rows={4}
+                    maxLength={FIELD_MAX_LENGTH.notes}
                     value={formData.notes}
                     onChange={handleChange}
                     placeholder="Ceritakan tema, kisaran anggaran, atau aktivitas spesifik yang diinginkan..."

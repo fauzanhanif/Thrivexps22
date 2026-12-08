@@ -11,37 +11,30 @@ import { PortfolioPage } from './pages/PortfolioPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { ContactPage } from './pages/ContactPage';
 import { applyRouteSeo } from './utils/seo';
+import { isValidRouteToken } from './utils/security';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>(() => {
     if (typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
-      const pageParam = urlParams.get('page') as PageType;
-      if (pageParam && isValidPage(pageParam)) return pageParam;
+      const pageParam = urlParams.get('page');
+      if (isValidRouteToken(pageParam)) return pageParam;
 
-      const hash = window.location.hash.replace('#', '') as PageType;
-      if (hash && isValidPage(hash)) return hash;
+      if (pageParam !== null) {
+        try {
+          window.history.replaceState({}, '', window.location.pathname || '/');
+        } catch {
+          // Ignore history errors in restricted frames
+        }
+      }
+
+      const hash = window.location.hash.replace('#', '');
+      if (isValidRouteToken(hash)) return hash;
     }
     return 'home';
   });
 
   const mainRef = useRef<HTMLElement>(null);
-
-  function isValidPage(p: string): p is PageType {
-    const validPages: PageType[] = [
-      'home',
-      'about',
-      'services',
-      'service-gathering',
-      'service-teambuilding',
-      'service-adventure',
-      'service-production',
-      'portfolio',
-      'gallery',
-      'contact',
-    ];
-    return validPages.includes(p as PageType);
-  }
 
   useEffect(() => {
     applyRouteSeo(currentPage);
@@ -55,15 +48,15 @@ export default function App() {
 
     const handlePopState = () => {
       const urlParams = new URLSearchParams(window.location.search);
-      const pageParam = urlParams.get('page') as PageType;
-      if (pageParam && isValidPage(pageParam)) {
+      const pageParam = urlParams.get('page');
+      if (isValidRouteToken(pageParam)) {
         setCurrentPage(pageParam);
         scrollToTop();
         return;
       }
 
-      const hash = window.location.hash.replace('#', '') as PageType;
-      if (hash && isValidPage(hash)) {
+      const hash = window.location.hash.replace('#', '');
+      if (isValidRouteToken(hash)) {
         setCurrentPage(hash);
         scrollToTop();
         return;

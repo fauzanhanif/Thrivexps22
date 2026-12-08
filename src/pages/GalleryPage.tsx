@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { PageType, GalleryItem } from '../types';
 import {
   ArrowLeft,
@@ -14,6 +15,7 @@ import { GALLERY_ITEMS } from '../data/thriveData';
 import { Reveal } from '../components/Reveal';
 import { buildPageHref } from '../utils/routing';
 import { useAccessibleModal } from '../hooks/useAccessibleModal';
+import { sanitizeEmbedUrl } from '../utils/security';
 
 interface GalleryPageProps {
   onNavigate: (page: PageType) => void;
@@ -40,6 +42,8 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
   });
 
   const activeItem = selectedIndex !== null ? filteredItems[selectedIndex] ?? null : null;
+  const safeActiveEmbedUrl =
+    activeItem?.mediaType === 'video' ? sanitizeEmbedUrl(activeItem.videoEmbedUrl) : null;
 
   const handleCloseModal = useCallback(() => {
     setSelectedIndex(null);
@@ -296,105 +300,111 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Interactive Lightbox / Video Modal */}
-      {activeItem && selectedIndex !== null && (
-        <div
-          className="fixed inset-0 z-50 bg-[#111315]/90 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeItem.title}
-          onClick={handleCloseModal}
-        >
+      {activeItem &&
+        selectedIndex !== null &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            ref={modalRef}
-            tabIndex={-1}
-            className="relative w-full max-w-5xl bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl focus:outline-none"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[70] bg-[#111315]/90 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeItem.title}
+            onClick={handleCloseModal}
           >
-            <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white">
-              <div className="min-w-0">
-                <div className="text-[11px] text-[#F5B700] font-mono flex items-center gap-2 truncate">
-                  <span>{activeItem.mediaType === 'video' ? 'Video Dokumentasi' : 'Foto Kegiatan'}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{activeItem.eventGroup}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-[#C7CDD6]">{activeItem.location}</span>
+            <div
+              ref={modalRef}
+              tabIndex={-1}
+              className="relative w-full max-w-5xl max-h-[90vh] flex flex-col bg-[#1A1D21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl focus:outline-none my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/10 text-white shrink-0">
+                <div className="min-w-0">
+                  <div className="text-[11px] text-[#F5B700] font-mono flex items-center gap-2 truncate">
+                    <span>{activeItem.mediaType === 'video' ? 'Video Dokumentasi' : 'Foto Kegiatan'}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{activeItem.eventGroup}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#C7CDD6]">{activeItem.location}</span>
+                  </div>
+                  <h2 className="font-display font-bold text-sm sm:text-base text-white truncate mt-0.5">
+                    {activeItem.title}
+                  </h2>
                 </div>
-                <h2 className="font-display font-bold text-sm sm:text-base text-white truncate mt-0.5">
-                  {activeItem.title}
-                </h2>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="font-mono text-xs text-[#C7CDD6] tabular-nums hidden sm:inline">
+                    {String(selectedIndex + 1).padStart(2, '0')} / {String(filteredItems.length).padStart(2, '0')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCloseModal}
+                    aria-label="Tutup tampilan media"
+                    className="w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="font-mono text-xs text-[#C7CDD6] tabular-nums hidden sm:inline">
-                  {String(selectedIndex + 1).padStart(2, '0')} / {String(filteredItems.length).padStart(2, '0')}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCloseModal}
-                  aria-label="Tutup tampilan media"
-                  className="w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="relative bg-black flex items-center justify-center min-h-[300px] max-h-[76vh]">
-              {activeItem.mediaType === 'video' && activeItem.videoEmbedUrl ? (
-                <div
-                  className={
-                    activeItem.videoOrientation === 'portrait'
-                      ? 'h-[72vh] aspect-[9/16] max-w-full'
-                      : 'w-full aspect-video max-h-[72vh]'
-                  }
-                >
-                  <iframe
-                    src={activeItem.videoEmbedUrl}
-                    title={activeItem.title}
-                    className="w-full h-full border-0"
-                    allow="autoplay; encrypted-media; fullscreen"
-                    allowFullScreen
+              <div className="relative bg-black flex items-center justify-center min-h-[280px] flex-1 overflow-hidden">
+                {activeItem.mediaType === 'video' && safeActiveEmbedUrl ? (
+                  <div
+                    className={
+                      activeItem.videoOrientation === 'portrait'
+                        ? 'h-[72vh] aspect-[9/16] max-w-full'
+                        : 'w-full aspect-video max-h-[72vh]'
+                    }
+                  >
+                    <iframe
+                      src={safeActiveEmbedUrl}
+                      title={activeItem.title}
+                      className="w-full h-full border-0"
+                      sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allow="autoplay; encrypted-media; fullscreen"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  <img
+                    src={activeItem.imageUrl}
+                    alt={activeItem.title}
+                    referrerPolicy="no-referrer"
+                    className="w-full max-h-[72vh] object-contain"
                   />
-                </div>
-              ) : (
-                <img
-                  src={activeItem.imageUrl}
-                  alt={activeItem.title}
-                  referrerPolicy="no-referrer"
-                  className="w-full max-h-[72vh] object-contain"
-                />
-              )}
+                )}
 
-              {filteredItems.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handlePrevModal}
-                    aria-label="Media sebelumnya"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#111315]/80 hover:bg-[#111315] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNextModal}
-                    aria-label="Media berikutnya"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#111315]/80 hover:bg-[#111315] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </>
+                {filteredItems.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevModal}
+                      aria-label="Media sebelumnya"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#111315]/80 hover:bg-[#111315] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextModal}
+                      aria-label="Media berikutnya"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#111315]/80 hover:bg-[#111315] text-white border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {activeItem.description && (
+                <div className="px-5 py-3.5 bg-[#1A1D21] border-t border-white/10 text-xs sm:text-sm text-[#C7CDD6] shrink-0">
+                  {activeItem.description}
+                </div>
               )}
             </div>
-
-            {activeItem.description && (
-              <div className="px-5 py-3.5 bg-[#1A1D21] border-t border-white/10 text-xs sm:text-sm text-[#C7CDD6]">
-                {activeItem.description}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
