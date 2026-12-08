@@ -121,19 +121,19 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   referrerPolicy="no-referrer"
                   loading="eager"
                   decoding="async"
-                  className={`w-full h-full object-cover object-center saturate-[0.92] contrast-[1.03] transition-transform duration-[5500ms] ease-out motion-reduce:transition-none motion-reduce:transform-none ${
+                  className={`w-full h-full object-cover object-center saturate-[1.06] contrast-[1.04] transition-transform duration-[5500ms] ease-out motion-reduce:transition-none motion-reduce:transform-none ${
                     isActive ? 'scale-[1.04]' : 'scale-100'
                   }`}
                 />
               </div>
             );
           })}
-          {/* Measured warm-paper contrast scrim so slideshow photos shine clearly on the right while left typography stays crisp AA+ */}
-          <div className="absolute inset-0 z-[2] bg-gradient-to-b from-[#FAF9F6]/90 via-[#FAF9F6]/78 to-[#FAF9F6]/94 lg:bg-gradient-to-r lg:from-[#FAF9F6]/96 lg:via-[#FAF9F6]/86 lg:to-[#FAF9F6]/20" />
-          <div className="absolute inset-0 z-[2] bg-gradient-to-b from-[#FAF9F6]/60 via-transparent to-[#FAF9F6]/92" />
+          {/* Balanced warm-paper contrast scrim: vibrant activity photography with crisp dark-ink readability */}
+          <div className="absolute inset-0 z-[2] bg-gradient-to-b from-[#FAF9F6]/76 via-[#FAF9F6]/48 to-[#FAF9F6]/80 lg:bg-gradient-to-r lg:from-[#FAF9F6]/88 lg:via-[#FAF9F6]/54 lg:to-[#FAF9F6]/10" />
+          <div className="absolute inset-x-0 bottom-0 h-28 z-[2] bg-gradient-to-t from-[#FAF9F6]/85 to-transparent" />
         </div>
 
-        <CanvasSurface variant="light" className="z-[1] opacity-55" />
+        <CanvasSurface variant="light" className="z-[1] opacity-25" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
           <div className="max-w-2xl lg:max-w-3xl py-2 sm:py-4">

@@ -102,7 +102,6 @@ export const WhatsAppButton: React.FC = () => {
                     <div className="font-mono text-xs font-semibold text-[#3F444D] tabular-nums">
                       {admin.displayNumber}
                     </div>
-                    <div className="text-[11px] text-[#5C626D] truncate">{admin.subtitle}</div>
                   </div>
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-[#0E7F4B] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
