@@ -15,6 +15,7 @@ import { SERVICE_SUBMENUS } from '../data/thriveData';
 import { ThriveLogo } from './ThriveLogo';
 import { buildPageHref } from '../utils/routing';
 import { useAccessibleModal } from '../hooks/useAccessibleModal';
+import { buildSafeWhatsAppUrl } from '../utils/security';
 
 interface NavbarProps {
   currentPage: PageType;
@@ -258,7 +259,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
             <div className="hidden lg:flex items-center gap-4 shrink-0">
               <div className="hidden xl:flex items-center gap-3 pr-4 border-r border-[#E5E3DC] text-xs font-mono text-[#3F444D]">
                 <a
-                  href="https://wa.me/6281380908800?text=Halo%20Thrive%20Experience,%20saya%20ingin%20konsultasi%20mengenai%20rencana%20event."
+                  href={buildSafeWhatsAppUrl(
+                    '6281380908800',
+                    'Halo Thrive Experience, saya ingin konsultasi mengenai rencana event.'
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 hover:text-[#0E7F4B] transition-colors whitespace-nowrap"
@@ -268,7 +272,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
                 </a>
                 <span className="text-[#CFC9BC]" aria-hidden="true">/</span>
                 <a
-                  href="https://wa.me/6285811746071?text=Halo%20Thrive%20Experience,%20saya%20ingin%20konsultasi%20mengenai%20rencana%20event."
+                  href={buildSafeWhatsAppUrl(
+                    '6285811746071',
+                    'Halo Thrive Experience, saya ingin konsultasi mengenai rencana event.'
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 hover:text-[#0E7F4B] transition-colors whitespace-nowrap"
@@ -438,7 +445,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
 
             <div className="pt-4 border-t border-[#E5E3DC] space-y-2.5">
               <a
-                href="https://wa.me/6281380908800?text=Halo%20Thrive%20Experience,%20saya%20ingin%20konsultasi%20mengenai%20rencana%20event."
+                href={buildSafeWhatsAppUrl(
+                  '6281380908800',
+                  'Halo Thrive Experience, saya ingin konsultasi mengenai rencana event.'
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full bg-[#111315] hover:bg-[#23272C] text-white font-medium text-xs py-3 rounded-xl flex items-center justify-center gap-2 transition-colors min-h-[44px]"
@@ -447,7 +457,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
                 <span className="font-mono">WhatsApp Admin 1 · 0813-8090-8800</span>
               </a>
               <a
-                href="https://wa.me/6285811746071?text=Halo%20Thrive%20Experience,%20saya%20ingin%20konsultasi%20mengenai%20rencana%20event."
+                href={buildSafeWhatsAppUrl(
+                  '6285811746071',
+                  'Halo Thrive Experience, saya ingin konsultasi mengenai rencana event.'
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full bg-[#0E7F4B] hover:bg-[#0B663C] text-white font-medium text-xs py-3 rounded-xl flex items-center justify-center gap-2 transition-colors min-h-[44px]"

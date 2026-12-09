@@ -4,6 +4,7 @@ import { ArrowUpRight, Phone, Mail, MapPin, Instagram, Youtube } from 'lucide-re
 import { SERVICE_SUBMENUS } from '../data/thriveData';
 import { ThriveLogo } from './ThriveLogo';
 import { buildPageHref } from '../utils/routing';
+import { buildSafeWhatsAppUrl } from '../utils/security';
 
 interface FooterProps {
   onNavigate: (page: PageType) => void;
@@ -135,7 +136,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-[#0E7F4B] shrink-0" />
                 <a
-                  href="https://wa.me/6281380908800"
+                  href={buildSafeWhatsAppUrl('6281380908800')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-[#945600] font-semibold text-[#111315] transition-colors font-mono text-[13px]"
@@ -146,7 +147,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-[#0E7F4B] shrink-0" />
                 <a
-                  href="https://wa.me/6285811746071"
+                  href={buildSafeWhatsAppUrl('6285811746071')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-[#945600] font-semibold text-[#111315] transition-colors font-mono text-[13px]"

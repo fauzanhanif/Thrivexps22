@@ -236,8 +236,14 @@ export function applyRouteSeo(page: PageType): void {
     jsonLdScript.type = 'application/ld+json';
     document.head.appendChild(jsonLdScript);
   }
-  jsonLdScript.textContent = JSON.stringify(buildStructuredData(page, canonicalUrl, imageUrl)).replace(
-    /</g,
-    '\\u003c'
-  );
+  const escapeMap: Record<string, string> = {
+    '<': '\\u003c',
+    '>': '\\u003e',
+    '&': '\\u0026',
+    '\u2028': '\\u2028',
+    '\u2029': '\\u2029',
+  };
+  jsonLdScript.textContent = JSON.stringify(
+    buildStructuredData(page, canonicalUrl, imageUrl)
+  ).replace(/[<>&\u2028\u2029]/g, (ch) => escapeMap[ch] || ch);
 }

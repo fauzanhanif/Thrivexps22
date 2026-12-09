@@ -19,6 +19,7 @@ import {
 import { CanvasSurface } from '../components/CanvasSurface';
 import { Reveal } from '../components/Reveal';
 import { buildPageHref } from '../utils/routing';
+import { buildSafeWhatsAppUrl } from '../utils/security';
 
 interface HomePageProps {
   onNavigate: (page: PageType) => void;
@@ -576,7 +577,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               <ArrowUpRight className="w-4 h-4" />
             </a>
             <a
-              href="https://wa.me/6281380908800?text=Halo%20Thrive%20Experience,%20saya%20ingin%20berdiskusi%20mengenai%20acara."
+              href={buildSafeWhatsAppUrl(
+                '6281380908800',
+                'Halo Thrive Experience, saya ingin berdiskusi mengenai acara.'
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="border border-[#111315]/40 bg-transparent hover:bg-[#111315] text-[#111315] hover:text-white font-medium text-sm px-7 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2"

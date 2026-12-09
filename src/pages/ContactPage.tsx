@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { PageType } from '../types';
 import {
   ArrowLeft,
@@ -16,6 +16,8 @@ import { buildPageHref } from '../utils/routing';
 import {
   stripUnsafeChars,
   sanitizeFieldValue,
+  isValidSafeEmail,
+  sanitizeTargetDate,
   buildSafeWhatsAppUrl,
 } from '../utils/security';
 
@@ -31,7 +33,8 @@ const FIELD_MAX_LENGTH = {
   notes: 800,
 } as const;
 
-const SAFE_EMAIL_REGEX = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,24}$/;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_ATTEMPTS = 3;
 
 interface ContactPageProps {
   onNavigate: (page: PageType) => void;
@@ -43,6 +46,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrorMap>({});
+  const [honeypot, setHoneypot] = useState<string>('');
+  const submissionTimestampsRef = useRef<number[]>([]);
   const [formData, setFormData] = useState({
     name: '',
     company: '',
@@ -75,6 +80,25 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Silent bot-trap honeypot check
+    if (honeypot.trim().length > 0) {
+      setFormError('Permintaan tidak dapat diproses. Silakan muat ulang halaman dan coba lagi.');
+      return;
+    }
+
+    // Client-side anti-spam rate throttle
+    const now = Date.now();
+    const recentSubmissions = submissionTimestampsRef.current.filter(
+      (ts) => now - ts < RATE_LIMIT_WINDOW_MS
+    );
+    if (recentSubmissions.length >= RATE_LIMIT_MAX_ATTEMPTS) {
+      setFormError(
+        'Terlalu banyak percobaan pengiriman dalam waktu singkat. Mohon tunggu sekitar 1 menit sebelum mengirim kembali.'
+      );
+      return;
+    }
+
     const errors: FieldErrorMap = {};
 
     const cleanName = sanitizeFieldValue(formData.name, FIELD_MAX_LENGTH.name);
@@ -89,7 +113,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
     if (cleanCompany.length < 2) {
       errors.company = 'Isi nama perusahaan, instansi, atau komunitas.';
     }
-    if (!SAFE_EMAIL_REGEX.test(cleanEmail)) {
+    if (!isValidSafeEmail(cleanEmail)) {
       errors.email = 'Format email belum valid (contoh: nama@perusahaan.com).';
     }
     if (phoneDigits.length < 9 || phoneDigits.length > 15) {
@@ -114,15 +138,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigate }) => {
       return;
     }
 
+    submissionTimestampsRef.current = [...recentSubmissions, now];
     setFieldErrors({});
     setFormError(null);
     setSubmitted(true);
   };
 
   const buildWhatsAppUrl = () => {
-    const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(formData.targetDate)
-      ? formData.targetDate
-      : 'Fleksibel / Belum Ditentukan';
+    const safeDate = sanitizeTargetDate(formData.targetDate) ?? 'Fleksibel / Belum Ditentukan';
     const msg = `Halo Thrive Experience, saya ingin meminta proposal resmi dengan rincian berikut:
 - Nama: ${sanitizeFieldValue(formData.name, FIELD_MAX_LENGTH.name)}
 - Perusahaan / Komunitas: ${sanitizeFieldValue(formData.company, FIELD_MAX_LENGTH.company)}
@@ -241,6 +264,18 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                 className="bg-white border border-[#E5E3DC] p-6 sm:p-9 rounded-2xl space-y-6"
                 noValidate
               >
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="contact-website-trap">Biarkan kolom ini kosong</label>
+                  <input
+                    id="contact-website-trap"
+                    type="text"
+                    name="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(stripUnsafeChars(e.target.value, 120))}
+                  />
+                </div>
                 <div>
                   <h2 className="font-display font-bold text-2xl text-[#111315]">
                     Formulir Permintaan Proposal
@@ -497,7 +532,7 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                     <span className="font-semibold text-[#111315] block">WhatsApp & Telepon</span>
                     <div className="flex flex-col gap-1 mt-1 font-mono text-[13px]">
                       <a
-                        href="https://wa.me/6281380908800"
+                        href={buildSafeWhatsAppUrl('6281380908800')}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[#945600] hover:underline font-semibold"
@@ -505,7 +540,7 @@ Mohon konfirmasi ketersediaan dan kirimkan proposal resmi. Terima kasih.`;
                         0813-8090-8800 (Admin 1)
                       </a>
                       <a
-                        href="https://wa.me/6285811746071"
+                        href={buildSafeWhatsAppUrl('6285811746071')}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[#945600] hover:underline font-semibold"
